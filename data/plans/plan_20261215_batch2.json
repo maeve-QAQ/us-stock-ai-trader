@@ -1,0 +1,31 @@
+{
+  "as_of": "2026-12-15",
+  "market_view": "Batch #1 positions (AVGO, AMZN, UNH, TSLA/MSFT Jan-15 calls) all filled and remain well above invalidation levels with ~62% cash reserve. Deploy ~9% into ORCL as the 6th position on post-earnings Q2 FY27 breakout (+38% YoY revenue to $22.1B, heavy intraday volume reclaiming SMA20).",
+  "decisions": [
+    {
+      "symbol": "ORCL",
+      "action": "buy",
+      "order_type": "market",
+      "notional_usd": 9000,
+      "time_in_force": "day",
+      "confidence": 0.76,
+      "thesis": "Strong Q2 FY27 earnings beat (+38% YoY revenue to $22.1B, cloud infrastructure growth) plus new AI/Cloud Universal Credits launch; surging +9.5% on ~4.5x intraday volume pace to cleanly reclaim SMA20 ($104.95) from an oversold base (RSI14 48.3, still -9.4% 20D).",
+      "invalidation": "Daily close below $100.00 (earnings gap failure) or -8% trailing stop from entry."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Still weak (-2.16%, RSI 27.1, Vol20 136.5%) under payment-term and China shipment overhangs; wait for price stabilization."
+    },
+    {
+      "symbol": "ADBE",
+      "action": "hold",
+      "thesis": "Down -3.65% following Phillip Securities downgrade to Reduce ($175 PT); avoid catching falling knife."
+    },
+    {
+      "symbol": "SPCX",
+      "action": "hold",
+      "thesis": "Extended after 5 straight green sessions (+10.1% 5D, +8.6% vs SMA20) with fresh AI subsidiary litigation consolidation headline; wait for pullback."
+    }
+  ]
+}
