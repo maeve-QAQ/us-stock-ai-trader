@@ -64,7 +64,7 @@ REM 7. 需要重新开始时重置本地模拟盘
 | `max_position_pct` | `0.20` | 单只股票持仓市值上限（占总净值 20%） |
 | `min_cash_pct` | `0.15` | 最低现金保留比例（至少保留 15% 现金） |
 | `max_order_notional_usd` | `15000` | 单笔订单最大金额（$15,000） |
-| `max_open_positions` | `6` | 最多同时持有 6 只股票 |
+| `max_open_positions` | `null` | 持仓数量上限（默认不限，设为正整数则生效） |
 | `max_daily_orders` | `5` | 每日最多执行 5 笔交易 |
 | `allow_short` | `false` | 禁止裸卖空 |
 | `enforce_watchlist` | `true` | 买入标的必须在 `watchlist` 白名单内 |

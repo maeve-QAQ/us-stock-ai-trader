@@ -32,7 +32,11 @@ class RiskEngine:
         self.max_position_pct = float(risk_config.get("max_position_pct", 0.20))
         self.min_cash_pct = float(risk_config.get("min_cash_pct", 0.15))
         self.max_order_notional_usd = float(risk_config.get("max_order_notional_usd", 15000.0))
-        self.max_open_positions = int(risk_config.get("max_open_positions", 6))
+        raw_max_pos = risk_config.get("max_open_positions")
+        if raw_max_pos is None or int(raw_max_pos) <= 0:
+            self.max_open_positions: Optional[int] = None
+        else:
+            self.max_open_positions = int(raw_max_pos)
         raw_daily = risk_config.get("max_daily_orders")
         if raw_daily is None or int(raw_daily) <= 0:
             self.max_daily_orders: Optional[int] = None
@@ -256,7 +260,11 @@ class RiskEngine:
                                     )
             else:  # buy
                 is_new_position = sym not in projected_holdings
-                if is_new_position and len(projected_holdings) >= self.max_open_positions:
+                if (
+                    is_new_position
+                    and self.max_open_positions is not None
+                    and len(projected_holdings) >= self.max_open_positions
+                ):
                     reasons.append(
                         f"Max open positions reached ({len(projected_holdings)}/{self.max_open_positions})."
                     )

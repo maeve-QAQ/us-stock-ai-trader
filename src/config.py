@@ -38,7 +38,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "max_position_pct": 0.20,
         "min_cash_pct": 0.15,
         "max_order_notional_usd": 15000.0,
-        "max_open_positions": 6,
+        "max_open_positions": None,
         "max_daily_orders": None,
         "allow_short": False,
         "enforce_watchlist": True,

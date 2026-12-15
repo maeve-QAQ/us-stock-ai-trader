@@ -177,6 +177,27 @@ class RiskEngineTests(unittest.TestCase):
             res = eng.evaluate_plan(plan, self.account, [], [], self.prices, self.clock_open, 20)
             self.assertTrue(res[0][2].approved)
 
+    def test_unlimited_open_positions_when_none_or_zero(self) -> None:
+        base_risk = {
+            "max_position_pct": 0.20,
+            "min_cash_pct": 0.15,
+            "max_order_notional_usd": 15000.0,
+            "max_daily_orders": None,
+            "allow_short": False,
+            "enforce_watchlist": True,
+        }
+        existing = [
+            Position(f"S{i}", 10, 100.0, 100.0, 1000.0, 0.0, 0.0)
+            for i in range(1, 7)
+        ]
+        prices = {**self.prices, **{f"S{i}": 100.0 for i in range(1, 7)}}
+        watchlist = ["NVDA", *[f"S{i}" for i in range(1, 7)]]
+        plan = DecisionPlan(decisions=[TradeDecision(symbol="NVDA", action="buy", notional_usd=2000)])
+        for val in (None, 0):
+            eng = RiskEngine({**base_risk, "max_open_positions": val}, watchlist)
+            res = eng.evaluate_plan(plan, self.account, existing, [], prices, self.clock_open, 0)
+            self.assertTrue(res[0][2].approved)
+
 
 class LocalBrokerTests(unittest.TestCase):
     def test_buy_avg_cost_sell_step_and_reset(self) -> None:
