@@ -1,0 +1,31 @@
+{
+  "as_of": "2026-12-15",
+  "market_view": "Tech leaders showing constructive momentum; deploy moderate size while keeping ample cash reserve.",
+  "decisions": [
+    {
+      "symbol": "NVDA",
+      "action": "buy",
+      "order_type": "market",
+      "notional_usd": 8000,
+      "time_in_force": "day",
+      "confidence": 0.72,
+      "thesis": "AI server capex news remains supportive and price momentum is holding above SMA20.",
+      "invalidation": "Close below 20-day moving average on elevated volume."
+    },
+    {
+      "symbol": "SPY",
+      "action": "buy",
+      "order_type": "market",
+      "notional_usd": 10000,
+      "time_in_force": "day",
+      "confidence": 0.65,
+      "thesis": "Core broad-market anchor with low realized volatility.",
+      "invalidation": "Macro risk-off reversal below 20-day low."
+    },
+    {
+      "symbol": "TSLA",
+      "action": "hold",
+      "thesis": "High volatility and mixed margin headlines; wait for clearer trend."
+    }
+  ]
+}

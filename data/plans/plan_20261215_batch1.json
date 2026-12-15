@@ -1,0 +1,68 @@
+{
+  "as_of": "2026-12-15",
+  "market_view": "Nasdaq/QQQ staging an opening rebound (+1.04%) after a multi-week pullback. Deploy ~40% initial capital in a balanced Core-Satellite mix: AI/cloud relative-strength leaders (AVGO, AMZN), non-tech catalyst value (UNH), and two defined-risk 31-DTE monthly long calls (TSLA EU FSD approval, MSFT oversold mean-reversion), keeping ~60% cash reserve.",
+  "decisions": [
+    {
+      "symbol": "AVGO",
+      "action": "buy",
+      "order_type": "market",
+      "notional_usd": 12000,
+      "time_in_force": "day",
+      "confidence": 0.78,
+      "thesis": "Strongest semiconductor/AI ASIC trend (+14.8% 5D, +9.1% vs SMA20, RSI 59) with constructive Google/Broadcom-Nscale headline; leads rotation out of NVDA.",
+      "invalidation": "Daily close below SMA20 ($328) or -8% trailing stop from entry."
+    },
+    {
+      "symbol": "AMZN",
+      "action": "buy",
+      "order_type": "market",
+      "notional_usd": 12000,
+      "time_in_force": "day",
+      "confidence": 0.75,
+      "thesis": "Low-volatility mega-cap core anchor (Vol20 38%, flat over 20D pullback) cleanly reclaiming SMA20 ($255.87) with RSI 52.9.",
+      "invalidation": "Daily close below $245 (-5% breakdown below SMA20)."
+    },
+    {
+      "symbol": "UNH",
+      "action": "buy",
+      "order_type": "market",
+      "notional_usd": 10000,
+      "time_in_force": "day",
+      "confidence": 0.70,
+      "thesis": "Non-tech healthcare diversification with federal Medicaid premiums lawsuit dismissal catalyst at oversold RSI 33.7 (-17.2% 20D).",
+      "invalidation": "Daily close below 20-day low ($321)."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "buy",
+      "order_type": "limit",
+      "qty": 2,
+      "limit_price": 15.00,
+      "time_in_force": "day",
+      "confidence": 0.72,
+      "thesis": "EU-wide Assisted Driving approval catalyst with cheap Jan-15 IV (46.6% vs 72.9% realized vol); defined-risk upside toward SMA20 ($382) and $410+.",
+      "invalidation": "TSLA closes below $355 (SMA5) or option loses 40% of premium."
+    },
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "buy",
+      "order_type": "limit",
+      "qty": 2,
+      "limit_price": 12.20,
+      "time_in_force": "day",
+      "confidence": 0.68,
+      "thesis": "Oversold quality mega-cap rebound (-16.2% 20D, RSI 33.5, -8.2% vs SMA20) expressed via 31-DTE call at reasonable 34.6% IV with capped 2.4% portfolio risk.",
+      "invalidation": "MSFT closes below $420 or option loses 40% of premium."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Extended cloud payment terms and China low-end chip shipment halt headlines keep stock red (-1.0%) with 136% realized vol; wait for stabilization."
+    },
+    {
+      "symbol": "ADBE",
+      "action": "hold",
+      "thesis": "Fresh Phillip Securities downgrade to Reduce ($175 PT); avoid catching falling knife despite RSI 29.5."
+    }
+  ]
+}

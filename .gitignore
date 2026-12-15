@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.py[cod]
+data/local_account.json
+data/journal.jsonl
+data/briefs/
+data/reports/

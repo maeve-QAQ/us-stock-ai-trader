@@ -1,0 +1,65 @@
+{
+  "broker": "alpaca",
+  "watchlist": [
+    "AMZN",
+    "MSTR",
+    "ANT",
+    "CRCL",
+    "GOOG",
+    "SPCX",
+    "UNH",
+    "NVO",
+    "CRWV",
+    "LLY",
+    "ORCL",
+    "ARM",
+    "AVGO",
+    "NVDA",
+    "WMT",
+    "SMCI",
+    "IBM",
+    "ADBE",
+    "AMD",
+    "SONY",
+    "MU",
+    "DELL",
+    "QCOM",
+    "MSFT",
+    "AAPL",
+    "TSLA",
+    "INTC",
+    "QQQ"
+  ],
+  "alpaca": {
+    "paper_base_url": "https://paper-api.alpaca.markets",
+    "data_base_url": "https://data.alpaca.markets",
+    "data_feed": "iex",
+    "options_feed": "indicative",
+    "require_market_open": true
+  },
+  "local_sim": {
+    "initial_cash": 100000.0,
+    "slippage_bps": 5.0,
+    "start_day_index": 25
+  },
+  "options": {
+    "enabled": true,
+    "max_level": 2,
+    "allow_naked_short": false,
+    "max_option_order_usd": 3500.0,
+    "max_total_options_pct": 0.15,
+    "max_single_option_pct": 0.05,
+    "min_dte": 7,
+    "max_dte": 60,
+    "max_bid_ask_spread_pct": 0.12
+  },
+  "risk": {
+    "max_position_pct": 0.20,
+    "min_cash_pct": 0.15,
+    "max_order_notional_usd": 15000.0,
+    "max_open_positions": 6,
+    "max_daily_orders": 5,
+    "allow_short": false,
+    "enforce_watchlist": true
+  }
+}

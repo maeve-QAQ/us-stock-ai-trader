@@ -1,0 +1,234 @@
+"""Data models for accounts, market data, orders, and AI trade plans."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Any, Dict, List, Optional
+
+
+@dataclass
+class Account:
+    """Brokerage account summary."""
+
+    cash: float
+    equity: float
+    buying_power: float
+    portfolio_value: float
+    currency: str = "USD"
+    status: str = "ACTIVE"
+    realized_pnl: float = 0.0
+    unrealized_pnl: float = 0.0
+    broker: str = "local"
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class Position:
+    """Open equity or option position."""
+
+    symbol: str
+    qty: float
+    avg_entry_price: float
+    current_price: float
+    market_value: float
+    unrealized_pl: float
+    unrealized_plpc: float
+    asset_class: str = "us_equity"
+    multiplier: int = 1
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class OptionQuote:
+    """Option contract quote and Greeks."""
+
+    symbol: str
+    underlying: str
+    expiration: str
+    option_type: str  # "call" or "put"
+    strike: float
+    multiplier: int = 100
+    bid: float = 0.0
+    ask: float = 0.0
+    mid: float = 0.0
+    last: float = 0.0
+    iv: float = 0.0
+    delta: float = 0.0
+    gamma: float = 0.0
+    theta: float = 0.0
+    vega: float = 0.0
+    open_interest: int = 0
+    dte: int = 0
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class Bar:
+    """Daily OHLCV price bar."""
+
+    symbol: str
+    timestamp: str
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: float
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class NewsItem:
+    """News headline and summary."""
+
+    id: str
+    headline: str
+    summary: str
+    source: str
+    created_at: str
+    symbols: List[str] = field(default_factory=list)
+    url: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class MarketClock:
+    """Market open/close status."""
+
+    timestamp: str
+    is_open: bool
+    next_open: str = ""
+    next_close: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class OrderRequest:
+    """Normalized order request sent to a broker."""
+
+    symbol: str
+    side: str  # "buy" or "sell"
+    qty: float
+    order_type: str = "market"  # "market" or "limit"
+    time_in_force: str = "day"  # "day" or "gtc"
+    limit_price: Optional[float] = None
+    client_order_id: Optional[str] = None
+    asset_class: str = "us_equity"
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class OrderResult:
+    """Order status returned by a broker."""
+
+    order_id: str
+    symbol: str
+    side: str
+    qty: float
+    filled_qty: float
+    filled_avg_price: Optional[float]
+    order_type: str
+    time_in_force: str
+    status: str
+    submitted_at: str
+    limit_price: Optional[float] = None
+    client_order_id: Optional[str] = None
+    asset_class: str = "us_equity"
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class TradeDecision:
+    """Single AI decision item inside a DecisionPlan."""
+
+    symbol: str
+    action: str  # "buy", "sell", or "hold"
+    order_type: str = "market"
+    qty: Optional[float] = None
+    notional_usd: Optional[float] = None
+    limit_price: Optional[float] = None
+    time_in_force: str = "day"
+    confidence: Optional[float] = None
+    thesis: str = ""
+    invalidation: str = ""
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "TradeDecision":
+        symbol = str(data.get("symbol", "")).strip().upper()
+        action = str(data.get("action", "hold")).strip().lower()
+        order_type = str(data.get("order_type", "market")).strip().lower()
+        time_in_force = str(data.get("time_in_force", "day")).strip().lower()
+        qty_raw = data.get("qty")
+        notional_raw = data.get("notional_usd")
+        limit_raw = data.get("limit_price")
+        conf_raw = data.get("confidence")
+        return cls(
+            symbol=symbol,
+            action=action,
+            order_type=order_type,
+            qty=float(qty_raw) if qty_raw is not None else None,
+            notional_usd=float(notional_raw) if notional_raw is not None else None,
+            limit_price=float(limit_raw) if limit_raw is not None else None,
+            time_in_force=time_in_force,
+            confidence=float(conf_raw) if conf_raw is not None else None,
+            thesis=str(data.get("thesis", "")).strip(),
+            invalidation=str(data.get("invalidation", "")).strip(),
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class DecisionPlan:
+    """AI decision plan parsed from JSON."""
+
+    as_of: str = ""
+    market_view: str = ""
+    decisions: List[TradeDecision] = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "DecisionPlan":
+        raw_decisions = data.get("decisions", [])
+        if not isinstance(raw_decisions, list):
+            raise ValueError("'decisions' must be a JSON list.")
+        return cls(
+            as_of=str(data.get("as_of", "")).strip(),
+            market_view=str(data.get("market_view", "")).strip(),
+            decisions=[TradeDecision.from_dict(item) for item in raw_decisions],
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "as_of": self.as_of,
+            "market_view": self.market_view,
+            "decisions": [d.to_dict() for d in self.decisions],
+        }
+
+
+@dataclass
+class RiskCheckResult:
+    """Result of evaluating a single TradeDecision against risk rules."""
+
+    approved: bool
+    reasons: List[str] = field(default_factory=list)
+    estimated_notional: float = 0.0
+    resolved_qty: float = 0.0
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)

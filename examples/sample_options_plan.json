@@ -1,0 +1,17 @@
+{
+  "as_of": "2026-12-15",
+  "market_view": "Use defined-risk long call option exposure alongside core equity holdings.",
+  "decisions": [
+    {
+      "symbol": "NVDA261218C00145000",
+      "action": "buy",
+      "order_type": "limit",
+      "qty": 2,
+      "limit_price": 7.50,
+      "time_in_force": "day",
+      "confidence": 0.70,
+      "thesis": "AI accelerator demand remains strong; express upside with capped risk via 18-DTE near-ATM call.",
+      "invalidation": "NVDA closes below 20-day moving average or option loses 40% of premium."
+    }
+  ]
+}
