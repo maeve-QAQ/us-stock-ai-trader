@@ -162,6 +162,21 @@ class RiskEngineTests(unittest.TestCase):
         self.assertEqual(res[1][1].qty, 10.0)  # floor(2000 / 200)
         self.assertFalse(res[2][2].approved)
 
+    def test_unlimited_daily_orders_when_none_or_zero(self) -> None:
+        base_risk = {
+            "max_position_pct": 0.20,
+            "min_cash_pct": 0.15,
+            "max_order_notional_usd": 15000.0,
+            "max_open_positions": 6,
+            "allow_short": False,
+            "enforce_watchlist": True,
+        }
+        for val in (None, 0):
+            eng = RiskEngine({**base_risk, "max_daily_orders": val}, ["AAPL", "NVDA"])
+            plan = DecisionPlan(decisions=[TradeDecision(symbol="AAPL", action="buy", notional_usd=2000)])
+            res = eng.evaluate_plan(plan, self.account, [], [], self.prices, self.clock_open, 20)
+            self.assertTrue(res[0][2].approved)
+
 
 class LocalBrokerTests(unittest.TestCase):
     def test_buy_avg_cost_sell_step_and_reset(self) -> None:

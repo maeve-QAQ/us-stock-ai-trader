@@ -26,7 +26,7 @@
 - `paper-api.alpaca.markets`
 - `data.alpaca.markets`
 
-> 说明：`trader.py` 与 `src/config.py` 会自动读取环境变量中的 `ALPACA_API_KEY` / `ALPACA_API_SECRET`；且已内置**无状态风控兜底**（自动汇总 Alpaca 实盘当日订单数与本地日志），即使云端每次新建会话，也严格遵守 `config.json` 的每日下单上限与仓位/期权风控规则。
+> 说明：`trader.py` 与 `src/config.py` 会自动读取环境变量中的 `ALPACA_API_KEY` / `ALPACA_API_SECRET`；即使云端每次新建无状态会话，本地风控引擎仍严格执行 `config.json` 中的仓位上限、现金保留、单笔限额与 Level-2 期权风控规则。
 
 ---
 

@@ -33,7 +33,11 @@ class RiskEngine:
         self.min_cash_pct = float(risk_config.get("min_cash_pct", 0.15))
         self.max_order_notional_usd = float(risk_config.get("max_order_notional_usd", 15000.0))
         self.max_open_positions = int(risk_config.get("max_open_positions", 6))
-        self.max_daily_orders = int(risk_config.get("max_daily_orders", 5))
+        raw_daily = risk_config.get("max_daily_orders")
+        if raw_daily is None or int(raw_daily) <= 0:
+            self.max_daily_orders: Optional[int] = None
+        else:
+            self.max_daily_orders = int(raw_daily)
         self.allow_short = bool(risk_config.get("allow_short", False))
         self.enforce_watchlist = bool(risk_config.get("enforce_watchlist", True))
         self.watchlist = {s.upper() for s in watchlist}
@@ -139,7 +143,7 @@ class RiskEngine:
             if self.require_market_open and not allow_after_hours and not clock.is_open:
                 reasons.append("Market is currently closed (pass --allow-after-hours to override).")
 
-            if projected_daily_orders >= self.max_daily_orders:
+            if self.max_daily_orders is not None and projected_daily_orders >= self.max_daily_orders:
                 reasons.append(
                     f"Daily order limit reached ({projected_daily_orders}/{self.max_daily_orders})."
                 )
