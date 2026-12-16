@@ -1,0 +1,61 @@
+{
+  "as_of": "2026-12-16",
+  "market_view": "Nasdaq/QQQ staging an opening rebound (+1.40% to $634.95) following a multi-week pullback. All 6 portfolio positions (AVGO, ORCL, AMZN, UNH, TSLA call, MSFT call) remain above their respective invalidation thresholds. Account maintains 53.4% cash reserve ($52,440.15). Intraday and pre-close check triggers successfully scheduled.",
+  "decisions": [
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "hold",
+      "thesis": "Morning primary focus: MSFT underlying opened at $421.99 (+0.07%, RSI 23.2), defending the $420.00 invalidation level. Option bid $7.20 / mid $7.50 remains above the $6.90 (-40%) stop-loss threshold. Maintain hold and monitor into midday."
+    },
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "Top semiconductor ASIC trend (+3.92% 1D, +14.91% 5D, +10.5% vs SMA20) driven by Bernstein naming Broadcom as top chip pick; holding well above $328 SMA20 stop."
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "Surging +6.20% today (+15.88% 5D to $113.70) with strong Q2 FY27 earnings momentum (+38% YoY revenue); holding well above $100.00 gap invalidation."
+    },
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "Trading at $247.42; stabilizing above key invalidation level $245.00."
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "Trading at $332.22; company provided 2027 financial guidance and pharmacy care realignment; holding above $321.00 20-day low stop."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "hold",
+      "thesis": "TSLA underlying $364.99; option mid ~$9.85 holding above $8.40 stop; 30 DTE allows room for EU FSD catalyst continuation."
+    },
+    {
+      "symbol": "MU",
+      "action": "hold",
+      "thesis": "Apple $8.5B memory partnership is a strong catalyst, but stock is extended (+7.07% 1D to $795.44, +13.4% vs SMA20) and option spreads exceed 12% risk limit. Avoid chasing at open."
+    },
+    {
+      "symbol": "LLY",
+      "action": "hold",
+      "thesis": "Eli Lilly retracted announcement regarding EU approval of Foundayo; avoid headline risk."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Dan Niles liquidated position; high realized volatility (137.6%); remain on watchlist awaiting price stabilization."
+    },
+    {
+      "symbol": "ADBE",
+      "action": "hold",
+      "thesis": "Under rating downgrade to Reduce ($175 PT) overhang; avoid catching falling knife."
+    },
+    {
+      "symbol": "SPCX",
+      "action": "hold",
+      "thesis": "Extended momentum with subsidiary litigation overhang; wait for price pullback."
+    }
+  ]
+}

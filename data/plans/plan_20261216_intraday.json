@@ -1,0 +1,46 @@
+{
+  "as_of": "2026-12-16",
+  "market_view": "Intraday trading session (12:00 ET / 01:00 Beijing). QQQ holds morning gains (+1.02% at $633.19). Key holding MSFT staged a strong intraday rebound from morning low $421.99 to $423.95, lifting MSFT Jan-15 Call from $7.00 to $8.15 (+16.4% intraday). UNH similarly recovered from $329.79 to $338.17 (-0.98% from entry). All 6 positions remain safely above invalidation levels. No stops or profit targets triggered. Continue holding with 53.5% cash dry powder.",
+  "decisions": [
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "hold",
+      "thesis": "Underlying MSFT rebounded to $423.95 (+0.28%), defending $420 stop line; option mid rose to $8.15 (-29.1% uPL vs -39.1% morning low). Maintain hold."
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "Rallied +2.5% intraday from $329.79 to $338.17 following 2027 guidance; safely above $321 stop. Maintain hold."
+    },
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "Trading at $357.66 (+0.18% uPL), cleanly above SMA20 ($328.39). Maintain hold."
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "Trading at $108.95 (+0.73% uPL), comfortably above $100 post-earnings support. Maintain hold."
+    },
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "Trading at $248.17, holding above $245 stop. Maintain hold."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "hold",
+      "thesis": "TSLA underlying at $363.22, option mid $9.70 holding above $8.40 stop; 30 DTE allows further upside development. Maintain hold."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Intraday fade to $119.54 (-14.7% vs SMA20); Dan Niles liquidation pressure continues. Maintain hold."
+    },
+    {
+      "symbol": "MU",
+      "action": "hold",
+      "thesis": "Pulled back to $782.34 from morning high $795.44; avoiding opening chase confirmed optimal. Maintain hold."
+    }
+  ]
+}

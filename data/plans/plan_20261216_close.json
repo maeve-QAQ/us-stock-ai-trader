@@ -1,0 +1,51 @@
+{
+  "as_of": "2026-12-16",
+  "market_view": "US Market close session (15:50 ET). QQQ rebounded +2.18% to $640.44. Total equity gained +$358.53 today to $98,688.16 (drawdown narrowed to -1.31%). All 6 positions closed safely above their stop/invalidation levels: AVGO (+1.80%) and ORCL (+3.78%) posted solid gains; UNH rallied from morning lows to -$68.11 (-0.69%) on a fresh $5B buyback plan; AMZN stabilized above $250; TSLA Call (30 DTE) held above $10 with a fresh California driverless testing permit application; MSFT Call (30 DTE) rebounded from morning low $7.00 to close at $7.65 as underlying MSFT held $420. Zero open orders. Cash reserve at 53.1% ($52,440.15). Hold all positions overnight.",
+  "decisions": [
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "Closed at $363.46 (+1.80% uPL, +3.76% 1D, +14.74% 5D); top semiconductor pick; safely above SMA20 ($328.65). Hold overnight."
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "Closed at $112.25 (+3.78% uPL, +3.53% 1D); FY27 Q2 earnings breakout intact; safely above $100 gap support. Hold overnight."
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "Closed at $339.17 (-0.69% uPL, up from $329 morning low); announced $5B share repurchase plan for 2027; safely above $321 stop. Hold overnight."
+    },
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "Closed at $250.21 (-2.43% uPL); stabilized above $250, well above $245 stop. Hold overnight."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "hold",
+      "thesis": "Option closed at $10.30 (-26.43% uPL), underlying $365.41; new catalyst: applied for California DMV permit to test driverless vehicles; 30 DTE remaining; well above $8.40 stop. Hold overnight."
+    },
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "hold",
+      "thesis": "Option closed at $7.65 (-33.48% uPL), rebounding from $7.00 low; underlying MSFT closed at $423.51, holding above $420 stop; 30 DTE remaining; well above $6.90 stop. Hold overnight."
+    },
+    {
+      "symbol": "AMD",
+      "action": "hold",
+      "thesis": "Surged +10.33% to $459.36 on Deloitte partnership; reclaimed SMA20; monitor for continuation tomorrow. Watchlist."
+    },
+    {
+      "symbol": "MU",
+      "action": "hold",
+      "thesis": "Closed +8.51% at $805.83 on Apple $8.5B partnership; extended vs SMA20 (+14.8%); monitor for setup after consolidation. Watchlist."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Closed at $123.77 (+3.54%), but high 20D vol (137.7%) and Dan Niles liquidation overhang persist. Watchlist."
+    }
+  ]
+}
