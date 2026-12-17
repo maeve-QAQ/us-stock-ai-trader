@@ -14,6 +14,12 @@ from src.brokers.alpaca_broker import AlpacaAPIError, AlpacaPaperBroker
 from src.brokers.base import Broker
 from src.brokers.local_broker import LocalDrillBroker
 from src.config import get_alpaca_credentials, load_config
+from src.fundamentals import (
+    build_local_mock_fundamentals,
+    fetch_fundamentals,
+    format_fundamentals_detail,
+    format_fundamentals_table,
+)
 from src.journal import (
     append_entry,
     count_broker_today_orders,
@@ -455,6 +461,82 @@ def _cmd_news(broker: Broker, symbol: str, days: int, limit: int) -> int:
     return 0
 
 
+def _cmd_fundamentals(
+    broker: Broker,
+    config: Dict[str, Any],
+    project_root: Path,
+    symbols: List[str],
+    as_json: bool = False,
+) -> int:
+    held_underlyings: List[str] = []
+    try:
+        for p in broker.get_positions():
+            und = parse_occ_symbol(p.symbol).underlying if is_option_symbol(p.symbol) else p.symbol.upper()
+            if und not in held_underlyings:
+                held_underlyings.append(und)
+    except Exception:
+        pass
+
+    target_syms = [s.strip().upper() for s in symbols if s.strip()]
+    is_watchlist_scan = not target_syms
+    if is_watchlist_scan:
+        target_syms = sorted(set(config.get("watchlist", [])) | set(held_underlyings))
+
+    norm_price_syms = [
+        parse_occ_symbol(s).underlying if is_option_symbol(s) else s
+        for s in target_syms
+    ]
+    latest_prices: Dict[str, float] = {}
+    try:
+        latest_prices = broker.get_latest_prices(norm_price_syms)
+    except Exception:
+        pass
+
+    cache_path = project_root / "data" / "fundamentals_cache.json"
+    warn: Optional[str] = None
+    if broker.name == "local":
+        snapshots = build_local_mock_fundamentals(target_syms, latest_prices=latest_prices)
+    else:
+        snapshots, warn = fetch_fundamentals(
+            target_syms,
+            latest_prices=latest_prices,
+            cache_path=cache_path,
+        )
+
+    if as_json:
+        print(
+            json.dumps(
+                {
+                    "broker": broker.name,
+                    "count": len(snapshots),
+                    "fundamentals": [f.to_dict() for f in snapshots],
+                    "warning": warn,
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    if not snapshots:
+        print("No fundamental data returned.")
+        if warn:
+            print(f"Warning: {warn}")
+        return 0
+
+    if is_watchlist_scan or len(snapshots) > 5:
+        print(f"Fundamentals Summary (broker={broker.name}, count={len(snapshots)}):")
+        for line in format_fundamentals_table(snapshots, held_symbols=held_underlyings):
+            print(line)
+    else:
+        for line in format_fundamentals_detail(snapshots):
+            print(line)
+
+    if warn:
+        print(f"Warning: {warn}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="US Stock AI Paper Trader (Local Drill & Alpaca Paper)")
     parser.add_argument(
@@ -466,7 +548,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("status", help="Show account balance, positions, open orders, and clock.")
-    sub.add_parser("brief", help="Generate and print market + news + portfolio briefing.")
+    sub.add_parser("brief", help="Generate and print market + news + fundamentals + portfolio briefing.")
 
     p_exec = sub.add_parser("execute", help="Validate and execute an AI decision plan JSON.")
     p_exec.add_argument("--plan", required=True, help="Path to DecisionPlan JSON file.")
@@ -497,6 +579,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_news.add_argument("symbol", help="Ticker symbol (e.g. MU, NVDA).")
     p_news.add_argument("--days", type=int, default=5, help="Lookback window in days for Google News.")
     p_news.add_argument("--limit", type=int, default=10, help="Maximum news items to show.")
+
+    p_fund = sub.add_parser(
+        "fundamentals",
+        help="Inspect valuation, growth, margins, cash flow, and balance sheet fundamentals.",
+    )
+    p_fund.add_argument(
+        "symbols",
+        nargs="*",
+        help="Optional ticker symbol(s) to inspect/compare (e.g. GOOG AMZN). Omit to scan full watchlist.",
+    )
+    p_fund.add_argument("--json", action="store_true", help="Output fundamentals as raw JSON.")
     return parser
 
 
@@ -536,6 +629,8 @@ def main(argv: Optional[List[str]] = None, project_root: Optional[Path] = None) 
             return _cmd_options(broker, args.symbol, args.min_dte, args.max_dte)
         if args.command == "news":
             return _cmd_news(broker, args.symbol, args.days, args.limit)
+        if args.command == "fundamentals":
+            return _cmd_fundamentals(broker, config, root, args.symbols, as_json=bool(args.json))
     except (AlpacaAPIError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

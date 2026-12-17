@@ -17,6 +17,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "market_headlines_limit": 8,
         "stock_news_limit": 20,
         "google_stock_news_enabled": True,
+        "fundamentals_enabled": True,
         "enable_external_intel": True,
     },
     "alpaca": {

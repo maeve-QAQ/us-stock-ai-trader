@@ -890,6 +890,7 @@ class MarketIntelAndBriefingTests(unittest.TestCase):
             for key in (
                 "market_benchmarks",
                 "market_headlines",
+                "fundamentals",
                 "upcoming_earnings_7d",
                 "upcoming_earnings_next",
                 "upcoming_macro_7d",
@@ -898,9 +899,11 @@ class MarketIntelAndBriefingTests(unittest.TestCase):
                 self.assertIn(key, brief_data)
 
             self.assertGreater(len(brief_data["market_benchmarks"]), 5)
+            self.assertGreater(len(brief_data["fundamentals"]), 0)
             self.assertGreater(len(brief_data["upcoming_earnings_7d"]), 0)
             self.assertGreater(len(brief_data["upcoming_macro_7d"]), 0)
             self.assertIn("--- Market & Sector Benchmarks ---", text)
+            self.assertIn("--- Watchlist Fundamentals", text)
             self.assertIn("--- Upcoming Earnings (Next 7 Days) ---", text)
             self.assertIn("--- Upcoming Macro Calendar (Next 7 Days) ---", text)
             self.assertIn("--- Market Headlines (Google News / CNBC) ---", text)
@@ -912,6 +915,192 @@ class MarketIntelAndBriefingTests(unittest.TestCase):
             root = Path(tmp)
             (root / "config.json").write_text(json.dumps(DEFAULT_CONFIG), encoding="utf-8")
             self.assertEqual(trader.main(["news", "NVDA", "--days", "5", "--limit", "5"], project_root=root), 0)
+
+    def test_fundamentals_tradingview_parse_and_cache_fallback(self) -> None:
+        from src.fundamentals import _TV_FUNDAMENTAL_COLUMNS, fetch_fundamentals
+
+        def _row(overrides: dict) -> dict:
+            vals = [overrides.get(col) for col in _TV_FUNDAMENTAL_COLUMNS]
+            return {"d": vals}
+
+        payload = {
+            "totalCount": 3,
+            "data": [
+                _row({
+                    "name": "GOOG",
+                    "exchange": "NASDAQ",
+                    "type": "stock",
+                    "description": "Alphabet Inc.",
+                    "sector": "Technology Services",
+                    "industry": "Internet Software/Services",
+                    "close": 270.0,
+                    "market_cap_basic": 3_350_000_000_000.0,
+                    "price_earnings_ttm": 14.2,
+                    "price_earnings_growth_ttm": 0.15,
+                    "price_sales_current": 6.8,
+                    "enterprise_value_ebitda_ttm": 17.5,
+                    "total_revenue_ttm": 471_000_000_000.0,
+                    "total_revenue_yoy_growth_ttm": 22.2,
+                    "gross_margin_ttm": 60.9,
+                    "operating_margin_ttm": 33.3,
+                    "net_margin_ttm": 50.0,
+                    "return_on_equity_fq": 44.3,
+                    "cash_f_operating_activities_ttm": 179_500_000_000.0,
+                    "capital_expenditures_ttm": -159_800_000_000.0,
+                    "free_cash_flow_ttm": 19_700_000_000.0,
+                    "cash_n_short_term_invest_fq": 265_000_000_000.0,
+                    "total_debt_fq": 146_000_000_000.0,
+                    "debt_to_equity_fq": 0.22,
+                    "price_target_average": 387.0,
+                }),
+                _row({
+                    "name": "QQQ",
+                    "exchange": "NASDAQ",
+                    "type": "fund",
+                    "description": "Invesco QQQ",
+                }),
+            ],
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_path = Path(tmp) / "fundamentals_cache.json"
+            with patch(
+                "src.fundamentals.urllib.request.urlopen",
+                return_value=_FakeHTTPResponse(json.dumps(payload).encode("utf-8")),
+            ):
+                snaps, warn = fetch_fundamentals(
+                    ["GOOG", "QQQ"],
+                    latest_prices={"GOOG": 275.0},
+                    cache_path=cache_path,
+                )
+
+            self.assertIsNone(warn)
+            self.assertEqual(len(snaps), 1)
+            goog = snaps[0]
+            self.assertEqual(goog.symbol, "GOOG")
+            self.assertEqual(goog.capex_ttm, 159_800_000_000.0)
+            self.assertEqual(goog.net_cash_fq, 119_000_000_000.0)
+            self.assertAlmostEqual(goog.price_target_upside_pct, ((387.0 / 275.0) - 1.0) * 100.0, places=1)
+            self.assertTrue(cache_path.exists())
+
+            # Simulate outage -> fallback to cache
+            with patch("src.fundamentals.urllib.request.urlopen", side_effect=OSError("offline")), patch(
+                "src.fundamentals.time.sleep", return_value=None
+            ):
+                cached_snaps, cached_warn = fetch_fundamentals(
+                    ["GOOG"],
+                    latest_prices={"GOOG": 280.0},
+                    cache_path=cache_path,
+                )
+
+            self.assertEqual(len(cached_snaps), 1)
+            self.assertIn("cached", cached_snaps[0].source)
+            self.assertIsNotNone(cached_warn)
+            self.assertIn("cached", cached_warn.lower())
+
+    def test_sec_edgar_companyfacts_parsing(self) -> None:
+        from src.fundamentals import parse_sec_companyfacts
+
+        mock_sec = {
+            "entityName": "Example Tech Corp",
+            "facts": {
+                "dei": {
+                    "EntityCommonStockSharesOutstanding": {
+                        "units": {
+                            "shares": [
+                                {"form": "10-Q", "end": "2026-09-30", "filed": "2026-10-30", "val": 1_000_000_000}
+                            ]
+                        }
+                    }
+                },
+                "us-gaap": {
+                    "Revenues": {
+                        "units": {
+                            "USD": [
+                                {"form": "10-Q", "start": "2025-10-01", "end": "2025-12-31", "filed": "2026-02-01", "val": 25e9},
+                                {"form": "10-Q", "start": "2026-01-01", "end": "2026-03-31", "filed": "2026-05-01", "val": 26e9},
+                                {"form": "10-Q", "start": "2026-04-01", "end": "2026-06-30", "filed": "2026-08-01", "val": 27e9},
+                                {"form": "10-Q", "start": "2026-07-01", "end": "2026-09-30", "filed": "2026-10-30", "val": 28e9},
+                            ]
+                        }
+                    },
+                    "OperatingIncomeLoss": {
+                        "units": {
+                            "USD": [
+                                {"form": "10-K", "start": "2025-01-01", "end": "2025-12-31", "filed": "2026-02-15", "val": 31.8e9}
+                            ]
+                        }
+                    },
+                    "NetIncomeLoss": {
+                        "units": {
+                            "USD": [
+                                {"form": "10-K", "start": "2025-01-01", "end": "2025-12-31", "filed": "2026-02-15", "val": 26.5e9}
+                            ]
+                        }
+                    },
+                    "EarningsPerShareDiluted": {
+                        "units": {
+                            "USD/shares": [
+                                {"form": "10-K", "start": "2025-01-01", "end": "2025-12-31", "filed": "2026-02-15", "val": 10.0}
+                            ]
+                        }
+                    },
+                    "NetCashProvidedByUsedInOperatingActivities": {
+                        "units": {
+                            "USD": [
+                                {"form": "10-K", "start": "2025-01-01", "end": "2025-12-31", "filed": "2026-02-15", "val": 40e9}
+                            ]
+                        }
+                    },
+                    "PaymentsToAcquirePropertyPlantAndEquipment": {
+                        "units": {
+                            "USD": [
+                                {"form": "10-K", "start": "2025-01-01", "end": "2025-12-31", "filed": "2026-02-15", "val": 12e9}
+                            ]
+                        }
+                    },
+                    "CashCashEquivalentsAndShortTermInvestments": {
+                        "units": {
+                            "USD": [
+                                {"form": "10-Q", "end": "2026-09-30", "filed": "2026-10-30", "val": 50e9}
+                            ]
+                        }
+                    },
+                    "LongTermDebtNoncurrent": {
+                        "units": {
+                            "USD": [
+                                {"form": "10-Q", "end": "2026-09-30", "filed": "2026-10-30", "val": 20e9}
+                            ]
+                        }
+                    },
+                    "StockholdersEquity": {
+                        "units": {
+                            "USD": [
+                                {"form": "10-Q", "end": "2026-09-30", "filed": "2026-10-30", "val": 100e9}
+                            ]
+                        }
+                    },
+                },
+            },
+        }
+
+        snap = parse_sec_companyfacts("EXMP", mock_sec, latest_price=200.0)
+        self.assertEqual(snap.symbol, "EXMP")
+        self.assertEqual(snap.source, "sec-edgar")
+        self.assertEqual(snap.revenue_ttm, 106e9)
+        self.assertEqual(snap.pe_ttm, 20.0)
+        self.assertEqual(snap.free_cash_flow_ttm, 28e9)
+        self.assertEqual(snap.net_cash_fq, 30e9)
+        self.assertEqual(snap.debt_to_equity_fq, 0.2)
+        self.assertEqual(snap.operating_margin_ttm_pct, 30.0)
+
+    def test_cli_fundamentals_command_local(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config.json").write_text(json.dumps(DEFAULT_CONFIG), encoding="utf-8")
+            self.assertEqual(trader.main(["fundamentals", "GOOG", "AMZN"], project_root=root), 0)
+            self.assertEqual(trader.main(["fundamentals"], project_root=root), 0)
+            self.assertEqual(trader.main(["fundamentals", "GOOG", "--json"], project_root=root), 0)
 
 
 if __name__ == "__main__":

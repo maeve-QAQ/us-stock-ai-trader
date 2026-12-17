@@ -9,6 +9,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from src.brokers.base import Broker
+from src.fundamentals import (
+    build_local_mock_fundamentals,
+    fetch_fundamentals,
+    format_fundamentals_table,
+)
 from src.indicators import summarize_bars
 from src.journal import load_entries
 from src.market_intel import (
@@ -24,7 +29,7 @@ from src.market_intel import (
     resolve_et_date,
     smart_truncate,
 )
-from src.models import EarningsEvent, MacroEvent, NewsItem, OptionQuote
+from src.models import EarningsEvent, FundamentalSnapshot, MacroEvent, NewsItem, OptionQuote
 from src.options import is_option_symbol, parse_occ_symbol
 
 
@@ -143,6 +148,7 @@ def build_briefing(
     mkt_hl_limit = int(brief_cfg.get("market_headlines_limit", 8))
     stock_news_limit = int(brief_cfg.get("stock_news_limit", 20))
     google_stock_news_enabled = bool(brief_cfg.get("google_stock_news_enabled", True))
+    fundamentals_enabled = bool(brief_cfg.get("fundamentals_enabled", True))
     enable_external_intel = bool(brief_cfg.get("enable_external_intel", True))
 
     account = broker.get_account()
@@ -198,7 +204,9 @@ def build_briefing(
     earnings_7d: List[EarningsEvent] = []
     earnings_next: List[EarningsEvent] = []
     macro_7d: List[MacroEvent] = []
+    fundamentals: List[FundamentalSnapshot] = []
     news_items: List[NewsItem] = []
+    fundamentals_cache_path = briefs_dir.parent / "fundamentals_cache.json"
 
     if broker.name == "local" or not enable_external_intel:
         market_headlines, earnings_7d, earnings_next, macro_7d = build_local_mock_intel(
@@ -206,6 +214,11 @@ def build_briefing(
             equity_symbols=equity_symbols,
             held_symbols=held_underlyings,
         )
+        if fundamentals_enabled:
+            fundamentals = build_local_mock_fundamentals(
+                equity_symbols=equity_symbols,
+                latest_prices=latest_prices,
+            )
         raw_local_news = broker.get_news(equity_symbols, limit=25)
         news_items = _dedupe_and_rank_news(
             raw_local_news,
@@ -228,7 +241,7 @@ def build_briefing(
         raw_alpaca_watch: List[NewsItem] = []
         raw_google_stock: List[NewsItem] = []
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
             fut_earn = pool.submit(
                 fetch_upcoming_earnings,
                 equity_symbols,
@@ -238,6 +251,17 @@ def build_briefing(
             )
             fut_macro = pool.submit(fetch_upcoming_macro_events, as_of_date, cal_days)
             fut_mkt = pool.submit(fetch_market_headlines, mkt_hl_limit)
+            fut_fund = (
+                pool.submit(
+                    fetch_fundamentals,
+                    equity_symbols,
+                    latest_prices,
+                    10,
+                    fundamentals_cache_path,
+                )
+                if fundamentals_enabled
+                else None
+            )
             fut_alp_held = (
                 pool.submit(broker.get_news, non_etf_held, 15)
                 if non_etf_held
@@ -274,6 +298,14 @@ def build_briefing(
                     intel_warnings.append(warn_h)
             except Exception as exc:
                 intel_warnings.append(f"Market headlines failed: {exc}")
+
+            if fut_fund is not None:
+                try:
+                    fundamentals, warn_f = fut_fund.result()
+                    if warn_f:
+                        intel_warnings.append(warn_f)
+                except Exception as exc:
+                    intel_warnings.append(f"Fundamentals fetch failed: {exc}")
 
             if fut_alp_held is not None:
                 try:
@@ -349,6 +381,7 @@ def build_briefing(
         "options_limits": options_cfg,
         "market_benchmarks": benchmark_summaries,
         "market_summaries": summaries,
+        "fundamentals": [f.to_dict() for f in fundamentals],
         "upcoming_earnings_7d": [e.to_dict() for e in earnings_7d],
         "upcoming_earnings_next": [e.to_dict() for e in earnings_next],
         "upcoming_macro_7d": [m.to_dict() for m in macro_7d],
@@ -459,6 +492,13 @@ def build_briefing(
             f"{_fmt(s['vol_20d_ann_pct'], '%'):>8} "
             f"{_fmt(s['volume_ratio_20d'], 'x'):>8}"
         )
+
+    if fundamentals_enabled:
+        lines.extend(["", "--- Watchlist Fundamentals (Valuation, Growth, Margins & Cash Flow) ---"])
+        if not fundamentals:
+            lines.append("  (No fundamental snapshots returned)")
+        else:
+            lines.extend(format_fundamentals_table(fundamentals, held_symbols=held_underlyings))
 
     if options_candidates:
         lines.extend(["", "--- Near-ATM Options Candidates (Level 2 Enabled) ---"])

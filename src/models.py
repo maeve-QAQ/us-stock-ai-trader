@@ -138,6 +138,64 @@ class MacroEvent:
 
 
 @dataclass
+class FundamentalSnapshot:
+    """Structured company fundamental metrics (valuation, growth, margins, cash flow, balance sheet)."""
+
+    symbol: str
+    name: str = ""
+    sector: str = ""
+    industry: str = ""
+    source: str = "tradingview"
+    as_of_price: Optional[float] = None
+    # Valuation
+    market_cap: Optional[float] = None
+    enterprise_value: Optional[float] = None
+    pe_ttm: Optional[float] = None
+    peg_ttm: Optional[float] = None
+    ps_ttm: Optional[float] = None
+    ev_ebitda_ttm: Optional[float] = None
+    pb_fq: Optional[float] = None
+    price_fcf_ttm: Optional[float] = None
+    dividend_yield_pct: Optional[float] = None
+    # Growth & Earnings
+    revenue_ttm: Optional[float] = None
+    revenue_yoy_ttm_pct: Optional[float] = None
+    revenue_yoy_fq_pct: Optional[float] = None
+    eps_diluted_ttm: Optional[float] = None
+    eps_yoy_ttm_pct: Optional[float] = None
+    eps_forecast_next_fq: Optional[float] = None
+    revenue_forecast_next_fq: Optional[float] = None
+    # Profitability & Returns
+    gross_margin_ttm_pct: Optional[float] = None
+    operating_margin_ttm_pct: Optional[float] = None
+    net_margin_ttm_pct: Optional[float] = None
+    roe_pct: Optional[float] = None
+    roic_pct: Optional[float] = None
+    # Cash Flow & Balance Sheet
+    operating_cash_flow_ttm: Optional[float] = None
+    capex_ttm: Optional[float] = None
+    free_cash_flow_ttm: Optional[float] = None
+    cash_and_st_inv_fq: Optional[float] = None
+    total_debt_fq: Optional[float] = None
+    net_cash_fq: Optional[float] = None
+    debt_to_equity_fq: Optional[float] = None
+    current_ratio_fq: Optional[float] = None
+    # Street Consensus
+    price_target_avg: Optional[float] = None
+    price_target_upside_pct: Optional[float] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "FundamentalSnapshot":
+        known = cls.__dataclass_fields__.keys()
+        filtered = {k: data.get(k) for k in known if k in data}
+        filtered["symbol"] = str(filtered.get("symbol", "")).strip().upper()
+        return cls(**filtered)
+
+
+@dataclass
 class MarketClock:
     """Market open/close status."""
 

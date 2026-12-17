@@ -47,6 +47,7 @@
     "market_headlines_limit": 8,
     "stock_news_limit": 20,
     "google_stock_news_enabled": true,
+    "fundamentals_enabled": true,
     "enable_external_intel": true
   },
   "alpaca": {

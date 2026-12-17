@@ -86,7 +86,8 @@
 ### 常用 CLI 命令（Linux 云端使用 `python3`）
 ```bash
 python3 trader.py status                                        # 查账户、持仓、挂单与 is_open 状态
-python3 trader.py brief                                         # 生成基准指数 + 7日财报/宏观日历 + Google/CNBC头条 + 技术指标 + 期权 + 完整新闻简报
+python3 trader.py brief                                         # 生成基准指数 + 7日财报/宏观日历 + 头条 + 技术指标 + 基本面快照 + 期权 + 完整新闻简报
+python3 trader.py fundamentals [SYM1 SYM2 ...]                  # 查全股池基本面表，或对比指定标的估值/增速/利润率/自由现金流/资产负债表（如 GOOG AMZN）
 python3 trader.py news MU --days 5 --limit 8                    # 查指定标的 Alpaca 正文 + Google News 最新报道
 python3 trader.py options TSLA --min-dte 7 --max-dte 45         # 查指定标的期权链与 Greeks
 python3 trader.py execute --plan data/plans/my_plan.json --dry-run  # 强制风控预检（不真正下单）
@@ -94,7 +95,7 @@ python3 trader.py execute --plan data/plans/my_plan.json        # 正式提交�
 python3 trader.py orders --status all                           # 查当日/历史委托及成交价
 python3 trader.py cancel <order_id>                             # 撤销未成交挂单
 python3 trader.py review                                        # 生成 Markdown 复盘报告
-python3 -m unittest discover -s tests -v                        # 运行 29 项单元测试
+python3 -m unittest discover -s tests -v                        # 运行 32 项单元测试
 ```
 
 ### 每日单会话联动架构（每天 1 个新对话，跨日靠 GitHub `HANDOFF.md` 交接）
@@ -114,7 +115,8 @@ python3 -m unittest discover -s tests -v                        # 运行 29 项�
 2. **免费行情源限制**：`config.json` 已固定股票走 `iex`、期权走 `indicative`（Alpaca 免费层权限），请勿改成 `sip`/`opra` 以免 403。
 3. **期权下单技巧**：先看 `options <SYM>` 确认实时 `Bid/Ask/Spread`，限价按 `$0.05` 取整并略高于 `Ask`（同时确保不超 `$3,500` 上限）提高即时成交率。
 4. **实盘状态优先**：新对话沙箱内的 `data/journal.jsonl` 为空，所有仓位、资金、挂单真实状态一律以 Alpaca API（`status` / `orders --status all`）为准，`HANDOFF.md` 负责承载策略逻辑、止损失效位与跨日记忆；每次交易严格走 `plan JSON -> --dry-run -> execute -> status & review`。
-5. **多源新闻与事件风控**：`brief` 已内置大盘/行业基准（`SPY/QQQ/SMH/TLT` 等）、未来 7 天个股财报日与美国宏观日历（CPI/PPI/非农/FOMC/PCE/GDP）、Google News/CNBC 市场头条及完整无截断持仓新闻；若某标的拟开仓或出现异动，务必结合 `python3 trader.py news <SYMBOL>` 与外部检索交叉验证买入逻辑，警惕 7 天内财报与重大宏观事件窗口。
+5. **基本面与估值核验（必做）**：`brief` 已内置全股池基本面快照表（市值、P/E、EV/EBITDA、TTM 营收与同比增速、营业利润率、ROE、自由现金流 FCF、净现金与一致目标价空间），且可通过 `python3 trader.py fundamentals <SYM1> <SYM2>` 对候选标的做深度横向对比（TradingView 主源 + SEC EDGAR XBRL 与本地缓存兜底）。**开新仓或同赛道二选一（如云/AI/科技巨头）时，必须结合基本面估值、盈利质量、CapEx/FCF 现金流与资产负债表综合决策，严禁只看短线 K 线与消息面拍板。**
+6. **多源新闻与事件风控**：`brief` 已内置大盘/行业基准（`SPY/QQQ/SMH/TLT` 等）、未来 7 天个股财报日与美国宏观日历（CPI/PPI/非农/FOMC/PCE/GDP）、Google News/CNBC 市场头条及完整无截断持仓新闻；若某标的拟开仓或出现异动，务必结合 `python3 trader.py news <SYMBOL>` 与外部检索交叉验证买入逻辑，警惕 7 天内财报与重大宏观事件窗口。
 
 ---
 
@@ -122,15 +124,16 @@ python3 -m unittest discover -s tests -v                        # 运行 29 项�
 
 | 路径 | 职责 |
 |---|---|
-| `trader.py` | CLI 入口（`status` / `brief` / `news` / `options` / `execute` / `review` / `orders` / `cancel`） |
+| `trader.py` | CLI 入口（`status` / `brief` / `fundamentals` / `news` / `options` / `execute` / `review` / `orders` / `cancel`） |
 | `config.json` | 股池（28 只）、大盘基准（10 只）、简报配置、Alpaca 免费源、正股与 Level-2 期权风控阈值 |
 | `src/risk.py` | `RiskEngine` 硬风控拦截（仓位、现金、点差、DTE、覆盖备兑与防裸卖空） |
 | `src/brokers/alpaca_broker.py` | Alpaca Paper 接口封装（含分页拉 K 线、期权链按现价 ±20% 与到期窗过滤、`include_content` 完整新闻） |
 | `src/brokers/local_broker.py` | 离线本地演练模拟器（Black-Scholes 期权定价与自动结算） |
+| `src/fundamentals.py` | 基本面数据模块（TradingView 批量抓取估值/成长/利润率/现金流/资产负债表，SEC EDGAR XBRL 与本地缓存兜底） |
 | `src/market_intel.py` | 外部与离线情报模块（7 天财报日历、美联储/宏观经济日历、Google News/CNBC RSS 聚合） |
-| `src/briefing.py` | 汇总账户、持仓、大盘基准、财报/宏观日历、技术指标、期权候选与多源无截断新闻 |
+| `src/briefing.py` | 汇总账户、持仓、大盘基准、财报/宏观日历、技术指标、基本面快照、期权候选与多源无截断新闻 |
 | `src/indicators.py` / `src/options.py` | SMA/RSI/波动率/量比计算与 OCC 期权符号解析/Black-Scholes 希腊字母 |
 | `src/journal.py` | `journal.jsonl` 日志、订单计数与 Markdown 复盘报告生成 |
-| `tests/test_trader.py` | 29 项完整单元测试 |
+| `tests/test_trader.py` | 32 项完整单元测试 |
 | `CLOUD_PROMPTS.md` | Antigravity 云端环境变量与定时提示词参考 |
 | `HANDOFF.md` | 跨日云端交易交接文档（开盘必读、尾盘必更新并推送至 `origin/main`） |
