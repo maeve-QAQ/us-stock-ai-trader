@@ -10,6 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Sequence
 
 from src.brokers.base import Broker
+from src.market_intel import clean_text
 from src.models import (
     Account,
     Bar,
@@ -302,27 +303,31 @@ class AlpacaPaperBroker(Broker):
 
         return prices
 
-    def get_news(self, symbols: Sequence[str], limit: int = 15) -> List[NewsItem]:
+    def get_news(self, symbols: Sequence[str], limit: int = 15, include_content: bool = True) -> List[NewsItem]:
         syms = [s.upper() for s in symbols if s.strip()]
         if not syms:
             return []
+        params: Dict[str, Any] = {"symbols": ",".join(syms), "limit": limit, "sort": "desc"}
+        if include_content:
+            params["include_content"] = "true"
         data = self._request(
             "GET",
             self.data_base_url,
             "/v1beta1/news",
-            params={"symbols": ",".join(syms), "limit": limit, "sort": "desc"},
+            params=params,
         )
         items: List[NewsItem] = []
         for raw in (data.get("news") or []):
             items.append(
                 NewsItem(
                     id=str(raw.get("id", "")),
-                    headline=str(raw.get("headline", "")),
-                    summary=str(raw.get("summary", "")),
+                    headline=clean_text(str(raw.get("headline", ""))),
+                    summary=clean_text(str(raw.get("summary", ""))),
                     source=str(raw.get("source", "")),
                     created_at=str(raw.get("created_at", "")),
                     symbols=[str(s).upper() for s in (raw.get("symbols") or [])],
                     url=str(raw.get("url", "")),
+                    content=clean_text(str(raw.get("content", ""))),
                 )
             )
         return items

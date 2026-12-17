@@ -26,6 +26,11 @@
 - `paper-api.alpaca.markets`
 - `data.alpaca.markets`
 
+若需启用完整财报/宏观日历与 Google/CNBC 市场头条（可选，不可达时会自动降级并保留简报其余板块正常输出），可一并放行：
+- `scanner.tradingview.com`（未来 7 天美股财报日历）
+- `economic-calendar.tradingview.com`、`www.federalreserve.gov`、`nfs.faireconomy.media`（未来 7 天美国宏观经济与 FOMC 日历）
+- `news.google.com`、`search.cnbc.com`（市场头条与个股多源新闻）
+
 > 说明：`trader.py` 与 `src/config.py` 会自动读取环境变量中的 `ALPACA_API_KEY` / `ALPACA_API_SECRET`；即使云端每次新建无状态会话，本地风控引擎仍严格执行 `config.json` 中的仓位上限、现金保留、单笔限额与 Level-2 期权风控规则。
 
 ---

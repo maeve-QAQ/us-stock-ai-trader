@@ -30,6 +30,25 @@
     "INTC",
     "QQQ"
   ],
+  "benchmarks": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "SMH",
+    "XLK",
+    "XLV",
+    "TLT",
+    "GLD",
+    "VIXY"
+  ],
+  "briefing": {
+    "calendar_days": 7,
+    "market_headlines_limit": 8,
+    "stock_news_limit": 20,
+    "google_stock_news_enabled": true,
+    "enable_external_intel": true
+  },
   "alpaca": {
     "paper_base_url": "https://paper-api.alpaca.markets",
     "data_base_url": "https://data.alpaca.markets",

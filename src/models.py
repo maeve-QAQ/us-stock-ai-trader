@@ -95,6 +95,43 @@ class NewsItem:
     created_at: str
     symbols: List[str] = field(default_factory=list)
     url: str = ""
+    content: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class EarningsEvent:
+    """Upcoming corporate earnings release event."""
+
+    symbol: str
+    date: str  # YYYY-MM-DD
+    session: str  # "BMO", "AMC", "INTRADAY", or "TBD"
+    days_until: int
+    eps_forecast: Optional[float] = None
+    revenue_forecast: Optional[float] = None
+    is_held: bool = False
+    source: str = "tradingview"
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class MacroEvent:
+    """Upcoming macroeconomic release or central bank event."""
+
+    date: str  # YYYY-MM-DD
+    time_et: str
+    title: str
+    category: str
+    impact: str  # "HIGH" or "MEDIUM"
+    days_until: int
+    forecast: str = ""
+    previous: str = ""
+    actual: str = ""
+    source: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

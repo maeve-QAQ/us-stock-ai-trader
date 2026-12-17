@@ -14,10 +14,11 @@
 REM 1. 查看模拟账户状态
 .\trader.cmd status
 
-REM 2. 生成行情 + 技术指标 + 期权候选 + 新闻简报（给 AI 决策用）
+REM 2. 生成大盘基准 + 7日财报/宏观日历 + 市场头条 + 技术指标 + 期权候选 + 完整新闻简报（给 AI 决策用）
 .\trader.cmd brief
 
-REM 2.5 查看某只股票的期权链与 Greeks（例如 NVDA）
+REM 2.5 查看某只股票的多源新闻（Alpaca + Google News）或期权链与 Greeks（例如 NVDA / MU）
+.\trader.cmd news MU --days 5
 .\trader.cmd options NVDA
 
 REM 3. 用风控引擎预演下单计划（dry-run，不实际成交）
@@ -87,7 +88,7 @@ REM 7. 需要重新开始时重置本地模拟盘
 
 ## 4. 常见工作流（AI 自主交易闭环）
 
-1. 运行 `.\trader.cmd brief` 拉取最新持仓、技术指标（1D/5D/20D 涨跌幅、SMA5/SMA20、RSI14、20D 年化波动率、量比）与新闻。
+1. 运行 `.\trader.cmd brief` 拉取最新持仓、大盘及行业基准（`SPY/QQQ/SMH/TLT` 等）、未来 7 天个股财报与美国宏观日历（CPI/PPI/非农/FOMC）、Google/CNBC 市场头条、技术指标（1D/5D/20D 涨跌幅、SMA5/SMA20、RSI14、20D 年化波动率、量比）与完整多源新闻；需要深入排查单只标的时可运行 `.\trader.cmd news <SYMBOL>`。
 2. 把简报交给 AI，由 AI 输出符合 `examples/sample_plan.json` 格式的交易计划（包含 `action`、`notional_usd` 或 `qty`、`thesis` 买入逻辑与 `invalidation` 失效条件）。
 3. 运行 `.\trader.cmd execute --plan <plan.json>`，通过硬风控后自动下单并写入 `data/journal.jsonl`。
 4. 跑通几轮后，可使用 `/schedule` 让 Agent 在每个美股交易日定时执行 `brief` → 研判 → `execute` → `review`。

@@ -622,5 +622,298 @@ class EndToEndCLITests(unittest.TestCase):
         self.assertEqual(count_broker_today_orders(orders, trade_date="2026-12-15"), 3)
 
 
+class _FakeHTTPResponse:
+    def __init__(self, body: bytes, status: int = 200) -> None:
+        self._body = body
+        self.status = status
+
+    def read(self, n: int = -1) -> bytes:
+        return self._body if n is None or n < 0 else self._body[:n]
+
+    def __enter__(self) -> "_FakeHTTPResponse":
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        return None
+
+
+class MarketIntelAndBriefingTests(unittest.TestCase):
+    def test_clean_text_and_smart_truncate(self) -> None:
+        from src.market_intel import clean_text, smart_truncate
+
+        raw = "<p>Micron &amp; Apple signed an <b>$8.5B</b> memory deal.</p>\n\nShares rallied 8.5%."
+        cleaned = clean_text(raw)
+        self.assertEqual(cleaned, "Micron & Apple signed an $8.5B memory deal. Shares rallied 8.5%.")
+
+        # Truncate cleanly at sentence boundary above 55% threshold without chopping words
+        trunc = smart_truncate(cleaned, 52)
+        self.assertEqual(trunc, "Micron & Apple signed an $8.5B memory deal.")
+        self.assertLessEqual(len(trunc), 52)
+
+        # Single long sentence truncates on word boundary with ellipsis
+        long_single = "Micron Technology announced a multiyear expansion across Boise semiconductor facilities"
+        trunc2 = smart_truncate(long_single, 45)
+        self.assertTrue(trunc2.endswith("..."))
+        self.assertLessEqual(len(trunc2), 45)
+        self.assertFalse(trunc2.endswith("facil..."))
+
+    def test_parse_fomc_calendar_html(self) -> None:
+        from src.market_intel import parse_fomc_calendar_html
+
+        sample_html = """
+        <div class="panel-heading">2026 FOMC Meetings</div>
+        <div class="fomc-meeting__month"><strong>March</strong></div>
+        <div class="fomc-meeting__date">17-18*</div>
+        <div class="fomc-meeting__month"><strong>April/May</strong></div>
+        <div class="fomc-meeting__date">30-1*</div>
+        <div class="panel-heading">2027 FOMC Meetings</div>
+        <div class="fomc-meeting__month"><strong>January</strong></div>
+        <div class="fomc-meeting__date">26-27</div>
+        <div class="fomc-meeting__month"><strong>June</strong></div>
+        <div class="fomc-meeting__date">8-9*</div>
+        """
+        parsed = parse_fomc_calendar_html(sample_html)
+        self.assertEqual(
+            parsed,
+            [
+                ("2026-03-18", True),
+                ("2026-05-01", True),
+                ("2027-01-27", False),
+                ("2027-06-09", True),
+            ],
+        )
+
+    def test_classify_macro_event_filters_noise_and_tags_tier1(self) -> None:
+        from src.market_intel import classify_macro_event
+
+        self.assertEqual(
+            classify_macro_event("Core Inflation Rate MoM", "Core CPI MM, SA", 1),
+            ("CPI", "HIGH", "Core Inflation Rate MoM"),
+        )
+        self.assertEqual(
+            classify_macro_event("PPI MoM", "PPI Final Demand MM", 1),
+            ("PPI", "HIGH", "PPI MoM"),
+        )
+        self.assertEqual(
+            classify_macro_event("Non Farm Payrolls", "Non-Farm Payrolls", 1),
+            ("NFP", "HIGH", "Non Farm Payrolls"),
+        )
+        self.assertEqual(
+            classify_macro_event("Interest Rate", "Fed Interest Rate Decision", 1),
+            ("FOMC", "HIGH", "FOMC Interest Rate Decision"),
+        )
+        self.assertEqual(
+            classify_macro_event("Core PCE Price Index MoM", "Core PCE", 1),
+            ("PCE", "HIGH", "Core PCE Price Index MoM"),
+        )
+        self.assertEqual(
+            classify_macro_event("GDP Growth Rate QoQ Final", "GDP", 1),
+            ("GDP", "HIGH", "GDP Growth Rate QoQ Final"),
+        )
+        # Low-signal noise rejected
+        self.assertIsNone(classify_macro_event("USDA Pork Net Export Sales", "", 0))
+        self.assertIsNone(classify_macro_event("4-Week Bill Auction Bid-to-Cover", "", 0))
+        self.assertIsNone(classify_macro_event("Baker Hughes Gas Rig Count", "", 0))
+        self.assertIsNone(classify_macro_event("MBA 30-Year Mortgage Rate", "", 0))
+        self.assertIsNone(classify_macro_event("ADP Employment Change Weekly", "", 0))
+
+    def test_tradingview_earnings_parsing_and_window(self) -> None:
+        from datetime import date, datetime, timezone
+        from src.market_intel import fetch_upcoming_earnings
+
+        # 2026-12-17 21:01 UTC = 16:01 ET (AMC), 2026-12-18 11:30 UTC = 06:30 ET (BMO),
+        # 2026-12-21 12:00 UTC = TBD placeholder, 2027-01-20 12:00 UTC = beyond 7d
+        mu_ts = datetime(2026, 12, 17, 21, 1, tzinfo=timezone.utc).timestamp()
+        bmo_ts = datetime(2026, 12, 18, 11, 30, tzinfo=timezone.utc).timestamp()
+        tbd_ts = datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc).timestamp()
+        far_ts = datetime(2027, 1, 20, 12, 0, tzinfo=timezone.utc).timestamp()
+
+        payload = {
+            "totalCount": 5,
+            "data": [
+                {"d": ["MU", "NASDAQ", "stock", mu_ts, mu_ts, 38.50, 62_280_000_000.0]},
+                {"d": ["ACN", "NYSE", "stock", bmo_ts, bmo_ts, 4.12, 17_500_000_000.0]},
+                {"d": ["NKE", "NYSE", "stock", tbd_ts, tbd_ts, 0.65, 12_100_000_000.0]},
+                {"d": ["UNH", "NYSE", "stock", far_ts, far_ts, 2.30, 112_620_000_000.0]},
+                {"d": ["QQQ", "NASDAQ", "fund", None, None, None, None]},
+            ],
+        }
+
+        with patch(
+            "src.market_intel.urllib.request.urlopen",
+            return_value=_FakeHTTPResponse(json.dumps(payload).encode("utf-8")),
+        ):
+            in_7d, next_beyond, warn = fetch_upcoming_earnings(
+                ["MU", "ACN", "NKE", "UNH", "QQQ"],
+                as_of_date=date(2026, 12, 16),
+                days=7,
+                held_symbols=["UNH", "MU"],
+            )
+
+        self.assertIsNone(warn)
+        self.assertEqual([(e.symbol, e.session, e.is_held) for e in in_7d], [
+            ("MU", "AMC", True),
+            ("ACN", "BMO", False),
+            ("NKE", "TBD", False),
+        ])
+        self.assertEqual(in_7d[0].days_until, 1)
+        self.assertEqual(len(next_beyond), 1)
+        self.assertEqual(next_beyond[0].symbol, "UNH")
+        self.assertTrue(next_beyond[0].is_held)
+
+    def test_macro_calendar_fallback_and_fomc_merge(self) -> None:
+        from datetime import date
+        from src.market_intel import fetch_upcoming_macro_events
+
+        ff_json = [
+            {
+                "title": "Core CPI m/m",
+                "country": "USD",
+                "date": "2026-12-18T08:30:00-05:00",
+                "impact": "High",
+                "forecast": "0.2%",
+                "previous": "0.3%",
+            },
+            {
+                "title": "Crude Oil Inventories",
+                "country": "USD",
+                "date": "2026-12-17T10:30:00-05:00",
+                "impact": "Low",
+                "forecast": "2.1M",
+                "previous": "2.4M",
+            },
+        ]
+
+        def fake_urlopen(req, timeout=10):
+            url = req.full_url if hasattr(req, "full_url") else str(req)
+            if "economic-calendar.tradingview.com" in url:
+                raise OSError("Simulated TV outage")
+            if "ff_calendar_thisweek.json" in url:
+                return _FakeHTTPResponse(json.dumps(ff_json).encode("utf-8"))
+            if "fomccalendars.htm" in url:
+                html_doc = """
+                <div class="panel-heading">2026 FOMC Meetings</div>
+                <div class="fomc-meeting__month"><strong>December</strong></div>
+                <div class="fomc-meeting__date">19-20*</div>
+                """
+                return _FakeHTTPResponse(html_doc.encode("utf-8"))
+            raise AssertionError(f"Unexpected URL {url}")
+
+        with patch("src.market_intel.urllib.request.urlopen", side_effect=fake_urlopen):
+            events, warn = fetch_upcoming_macro_events(as_of_date=date(2026, 12, 16), days=7)
+
+        self.assertIsNotNone(warn)
+        self.assertIn("fallback", warn.lower())
+        self.assertEqual([e.category for e in events], ["CPI", "FOMC"])
+        self.assertEqual(events[0].title, "Core CPI m/m")
+        self.assertEqual(events[1].date, "2026-12-20")
+        self.assertIn("SEP/Dot Plot", events[1].title)
+
+    def test_rss_parsing_and_dedup(self) -> None:
+        from src.market_intel import fetch_market_headlines, parse_rss_items
+
+        google_rss = b"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>US stocks rally on tech rebound - Reuters</title>
+            <link>https://news.google.com/articles/1</link>
+            <pubDate>Thu, 17 Dec 2026 07:00:00 GMT</pubDate>
+            <description>&lt;a href="https://example.com"&gt;US stocks rally on tech rebound&lt;/a&gt; Reuters</description>
+            <source url="https://www.reuters.com">Reuters</source>
+          </item>
+        </channel></rss>"""
+
+        cnbc_rss = b"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>US stocks rally on tech rebound</title>
+            <link>https://www.cnbc.com/1</link>
+            <pubDate>Thu, 17 Dec 2026 07:05:00 GMT</pubDate>
+            <description>Semiconductors and cloud software led the S&amp;P 500 higher ahead of inflation data.</description>
+          </item>
+        </channel></rss>"""
+
+        g_items = parse_rss_items(google_rss, default_source="Google", symbols=["MARKET"], limit=5)
+        self.assertEqual(g_items[0].headline, "US stocks rally on tech rebound")
+        self.assertEqual(g_items[0].source, "Google/Reuters")
+        self.assertEqual(g_items[0].summary, "")
+
+        def fake_urlopen(req, timeout=8):
+            url = req.full_url if hasattr(req, "full_url") else str(req)
+            if "news.google.com" in url:
+                return _FakeHTTPResponse(google_rss)
+            return _FakeHTTPResponse(cnbc_rss)
+
+        with patch("src.market_intel.urllib.request.urlopen", side_effect=fake_urlopen):
+            headlines, warn = fetch_market_headlines(limit=5)
+
+        self.assertIsNone(warn)
+        # Deduplicated across Google & CNBC, preferring CNBC item that carries full summary
+        self.assertEqual(len(headlines), 1)
+        self.assertIn("Semiconductors and cloud software", headlines[0].summary)
+
+    def test_briefing_local_includes_benchmarks_calendars_and_full_news(self) -> None:
+        from src.briefing import build_briefing
+        from src.models import NewsItem
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            broker = LocalDrillBroker(state_path=root / "local_account.json", start_day_index=25)
+            long_summary = (
+                "Tier-1 cloud customers confirmed multi-quarter rack-scale AI deployments across US data centers, "
+                "driving stronger gross margin guidance and raising next-quarter capital expenditure visibility well above Wall Street estimates."
+            )
+            self.assertGreater(len(long_summary), 200)
+
+            with patch.object(
+                broker,
+                "get_news",
+                return_value=[
+                    NewsItem(
+                        id="test-long-1",
+                        headline="NVDA ramps next-gen cluster shipments",
+                        summary=long_summary,
+                        source="SimWire",
+                        created_at="2026-11-30T13:30:00Z",
+                        symbols=["NVDA"],
+                    )
+                ],
+            ):
+                brief_path, brief_data, text = build_briefing(
+                    broker=broker,
+                    config=DEFAULT_CONFIG,
+                    journal_path=root / "journal.jsonl",
+                    briefs_dir=root / "briefs",
+                )
+
+            self.assertTrue(brief_path.exists())
+            for key in (
+                "market_benchmarks",
+                "market_headlines",
+                "upcoming_earnings_7d",
+                "upcoming_earnings_next",
+                "upcoming_macro_7d",
+                "intel_warnings",
+            ):
+                self.assertIn(key, brief_data)
+
+            self.assertGreater(len(brief_data["market_benchmarks"]), 5)
+            self.assertGreater(len(brief_data["upcoming_earnings_7d"]), 0)
+            self.assertGreater(len(brief_data["upcoming_macro_7d"]), 0)
+            self.assertIn("--- Market & Sector Benchmarks ---", text)
+            self.assertIn("--- Upcoming Earnings (Next 7 Days) ---", text)
+            self.assertIn("--- Upcoming Macro Calendar (Next 7 Days) ---", text)
+            self.assertIn("--- Market Headlines (Google News / CNBC) ---", text)
+            # Full >180 char summary must not be sliced off
+            self.assertIn("well above Wall Street estimates.", text)
+
+    def test_cli_news_command_local(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config.json").write_text(json.dumps(DEFAULT_CONFIG), encoding="utf-8")
+            self.assertEqual(trader.main(["news", "NVDA", "--days", "5", "--limit", "5"], project_root=root), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
+

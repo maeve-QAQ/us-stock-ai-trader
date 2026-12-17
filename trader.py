@@ -21,7 +21,8 @@ from src.journal import (
     generate_review_report,
     load_entries,
 )
-from src.models import DecisionPlan, OptionQuote
+from src.market_intel import clean_text, fetch_google_stock_news, smart_truncate
+from src.models import DecisionPlan, NewsItem, OptionQuote
 from src.options import is_option_symbol, parse_occ_symbol
 from src.risk import RiskEngine
 
@@ -401,6 +402,59 @@ def _cmd_options(broker: Broker, symbol: str, min_dte: int, max_dte: int) -> int
     return 0
 
 
+def _cmd_news(broker: Broker, symbol: str, days: int, limit: int) -> int:
+    raw_sym = symbol.strip().upper()
+    parsed = parse_occ_symbol(raw_sym) if is_option_symbol(raw_sym) else None
+    sym = parsed.underlying if parsed is not None else raw_sym
+
+    broker_items = broker.get_news([sym], limit=limit)
+    google_items: List[NewsItem] = []
+    warn: Optional[str] = None
+    if broker.name != "local":
+        google_items, warn = fetch_google_stock_news([sym], days=days, per_symbol=limit)
+
+    def _norm(s: str) -> str:
+        return " ".join("".join(c.lower() if c.isalnum() else " " for c in (s or "")).split())
+
+    deduped: Dict[str, NewsItem] = {}
+    for item in [*broker_items, *google_items]:
+        headline = clean_text(item.headline)
+        if not headline:
+            continue
+        key = _norm(headline)
+        norm_item = NewsItem(
+            id=item.id,
+            headline=headline,
+            summary=clean_text(item.summary),
+            source=item.source,
+            created_at=item.created_at,
+            symbols=item.symbols,
+            url=item.url,
+            content=clean_text(item.content),
+        )
+        prev = deduped.get(key)
+        if prev is None or (len(norm_item.summary) + len(norm_item.content)) > (len(prev.summary) + len(prev.content)):
+            deduped[key] = norm_item
+
+    ranked = sorted(deduped.values(), key=lambda n: n.created_at, reverse=True)[:limit]
+    src_label = "local" if broker.name == "local" else "alpaca+google"
+    print(f"News for {sym} (broker={broker.name}, sources={src_label}, days={days}, count={len(ranked)}):")
+    if not ranked:
+        print("  (No recent news found)")
+    for item in ranked:
+        ts = item.created_at[:16].replace("T", " ")
+        print(f"  [{ts}] {item.headline} [{item.source}]")
+        if item.summary:
+            print(f"    Summary: {item.summary}")
+        if item.content and item.content != item.summary:
+            print(f"    Detail : {smart_truncate(item.content, 600)}")
+        if item.url:
+            print(f"    URL    : {item.url}")
+    if warn:
+        print(f"Warning: {warn}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="US Stock AI Paper Trader (Local Drill & Alpaca Paper)")
     parser.add_argument(
@@ -438,6 +492,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_opts.add_argument("symbol", help="Underlying ticker symbol (e.g. NVDA).")
     p_opts.add_argument("--min-dte", type=int, default=7, help="Minimum days to expiration.")
     p_opts.add_argument("--max-dte", type=int, default=60, help="Maximum days to expiration.")
+
+    p_news = sub.add_parser("news", help="Fetch full Alpaca & Google News catalysts for a symbol.")
+    p_news.add_argument("symbol", help="Ticker symbol (e.g. MU, NVDA).")
+    p_news.add_argument("--days", type=int, default=5, help="Lookback window in days for Google News.")
+    p_news.add_argument("--limit", type=int, default=10, help="Maximum news items to show.")
     return parser
 
 
@@ -475,6 +534,8 @@ def main(argv: Optional[List[str]] = None, project_root: Optional[Path] = None) 
             return _cmd_reset_local(broker, root)
         if args.command == "options":
             return _cmd_options(broker, args.symbol, args.min_dte, args.max_dte)
+        if args.command == "news":
+            return _cmd_news(broker, args.symbol, args.days, args.limit)
     except (AlpacaAPIError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

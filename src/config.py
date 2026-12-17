@@ -11,6 +11,14 @@ from typing import Any, Dict, Tuple
 DEFAULT_CONFIG: Dict[str, Any] = {
     "broker": "local",
     "watchlist": ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "SPY"],
+    "benchmarks": ["SPY", "QQQ", "DIA", "IWM", "SMH", "XLK", "XLV", "TLT", "GLD", "VIXY"],
+    "briefing": {
+        "calendar_days": 7,
+        "market_headlines_limit": 8,
+        "stock_news_limit": 20,
+        "google_stock_news_enabled": True,
+        "enable_external_intel": True,
+    },
     "alpaca": {
         "paper_base_url": "https://paper-api.alpaca.markets",
         "data_base_url": "https://data.alpaca.markets",
@@ -93,6 +101,14 @@ def load_config(project_root: Path) -> Dict[str, Any]:
         cfg = _deep_merge(DEFAULT_CONFIG, raw)
 
     cfg["watchlist"] = [str(s).strip().upper() for s in cfg.get("watchlist", []) if str(s).strip()]
+    seen_bench = set()
+    norm_bench = []
+    for raw_sym in cfg.get("benchmarks", []):
+        sym = str(raw_sym).strip().upper()
+        if sym and sym not in seen_bench:
+            seen_bench.add(sym)
+            norm_bench.append(sym)
+    cfg["benchmarks"] = norm_bench
     cfg["project_root"] = str(project_root)
     return cfg
 
