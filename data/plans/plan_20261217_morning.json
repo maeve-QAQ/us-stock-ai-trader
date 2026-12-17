@@ -1,0 +1,71 @@
+{
+  "as_of": "2026-12-17",
+  "market_view": "US equities opening strong across tech/semis (QQQ +2.15% to $652.70, SMH +5.02% to $453.27, SPY +1.47% to $706.31). Portfolio equity crossed back over baseline to $100,495.70 (~+1.8% day-over-day). All 6 open positions (AVGO, ORCL, AMZN, UNH, TSLA call, MSFT call) are performing robustly with zero stop/invalidation triggers hit. Intraday and pre-close check triggers successfully scheduled. Maintain 52.1% cash cushion ($52,440.15) and hold discipline without chasing morning extended spikes.",
+  "decisions": [
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "hold",
+      "thesis": "MSFT rebounded strongly to $434.02 (+2.99% 1D) after firmly defending the $420 key level. Option mid surged to ~$11.12 (+45% from yesterday's $7.65 close), rapidly recovering toward entry average ($11.50). 29 DTE remaining, maintain hold for oversold continuation."
+    },
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "Broadcom surged to $371.05 (+3.09% 1D, +14.96% 5D, +12.7% vs SMA20 $329.33) driven by major catalyst: SpaceX developing custom AI chip with Broadcom, plus TrueSource continuous security rollout. Far above SMA20 stop; maintain hold."
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "ORCL trading at $117.47 (+4.57% 1D, +21.37% 5D), showing strong earnings follow-through post-Q2 (+38% YoY revenue). Unrealized PnL expanded to +8.6%. Holding well above $100.00 gap invalidation."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "hold",
+      "thesis": "TSLA underlying rose to $372.72 (+2.50% 1D), safely above $355 invalidation. Option mid rebounded to ~$12.48 (from $10.30 yesterday). Supported by Tesla China FSD transfer promo and California DMV driverless test permit application. 29 DTE, maintain hold."
+    },
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "AMZN trading at $254.39 (+1.78% 1D), consolidating above key $245.00 support. Low-beta portfolio ballast (Vol20 35.5%); maintain hold."
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "UNH trading at $338.25 (-0.20% 1D), holding comfortably above $321.00 20-day low stop. Non-tech defensive value backed by $5B share repurchase plan for 2027 and pharmacy realignment. Maintain hold."
+    },
+    {
+      "symbol": "AMD",
+      "action": "hold",
+      "thesis": "Watchlist focus: AMD rallied +6.31% to $482.31 (+18.45% 5D) on reports of potential US easing of chip export curbs to China. Extended short-term (+9.9% vs SMA20); avoid chasing at open, observe for midday setup."
+    },
+    {
+      "symbol": "ARM",
+      "action": "hold",
+      "thesis": "Watchlist focus: ARM surging +10.49% to $188.34 (+13.7% vs SMA20) following robotics physical AI partnership with Anthropic. Watch for consolidation."
+    },
+    {
+      "symbol": "MU",
+      "action": "hold",
+      "thesis": "Watchlist focus: Up +2.05% to $816.66 (+15.4% vs SMA20) on Apple $8.5B advanced memory pact. Extended above moving averages; keep on watchlist."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Rallying +7.74% to $132.65, but Commerce Secretary Lutnick testifying today before Senate Banking Committee on export controls and 20D vol remains elevated (140.5%). Hold/observe."
+    },
+    {
+      "symbol": "LLY",
+      "action": "hold",
+      "thesis": "PeptiDream partnership expanded with $65M upfront, but stock still consolidating below SMA20 (-4.6%); continue observing."
+    },
+    {
+      "symbol": "ADBE",
+      "action": "hold",
+      "thesis": "Overhung by rating downgrade to Reduce ($175 PT); avoid catching falling knife."
+    },
+    {
+      "symbol": "SPCX",
+      "action": "hold",
+      "thesis": "Litigation overhang with AT&T regarding FCC 800MHz spectrum; remain on sidelines."
+    }
+  ]
+}

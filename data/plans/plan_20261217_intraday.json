@@ -1,0 +1,56 @@
+{
+  "as_of": "2026-12-17",
+  "market_view": "Midday broad risk-on rally across US equities (QQQ +3.79% reclaiming SMA20, SPY +2.82%, SMH +6.92%, VIXY -6.94%). Portfolio equity expanded to $102,262.83 with all 4 equity holdings in profit and MSFT Jan-15 $450 Call up +18.3%. With 51.3% idle cash ($52,440.15) and our newly integrated fundamental data engine active, deploy $10,000 (~9.8% weight) into GOOG as a high-conviction fundamental + technical core position (14.2x P/E, +22.2% YoY revenue growth, 33.3% operating margin, +$118.5B net cash, positive FCF, +41.3% street target upside, rebounding cleanly toward SMA20 with neutral RSI 48.2). Keep all 6 existing positions on hold with zero stop/take-profit triggers hit.",
+  "decisions": [
+    {
+      "symbol": "GOOG",
+      "action": "buy",
+      "order_type": "market",
+      "notional_usd": 10000,
+      "time_in_force": "day",
+      "confidence": 0.82,
+      "thesis": "Top risk-adjusted fundamental quality + valuation in the 28-stock watchlist: P/E 14.2x (PEG 0.15), accelerating revenue growth (+22.2% TTM / +24.2% FQ YoY on $471B base), 60.9% gross margin / 33.3% operating margin / 44.3% ROE, positive +$19.75B FCF despite heavy AI CapEx, fortress balance sheet (+$118.5B net cash, 0.22x D/E), and +41.3% average analyst target upside ($387.10). Technically rebounding cleanly off $255.86 20D low to $274.01 (just -0.6% below SMA20 $275.68, healthy RSI 48.2) without being overextended.",
+      "invalidation": "Daily close below 20-day low $255.00 (~-7% stop) or material fundamental/regulatory impairment."
+    },
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "Core AI ASIC leader surging +5.68% to $380.09 (+6.45% uPL), backed by +66.8% YoY revenue growth, 51.7% operating margin, +$45.3B FCF, and SpaceX custom AI chip catalyst. Well above SMA20 stop."
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "Strong post-earnings continuation (+6.16% to $119.28, +10.28% uPL). Revenue +27.5% YoY and 35.3% operating margin offset negative FCF CapEx phase; keep riding momentum well above $100 invalidation."
+    },
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "Reclaimed SMA20 (+3.42% to $258.60, +0.85% uPL). Trading comfortably above $245 support; retain as AWS/retail ballast alongside new GOOG core position."
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "Rebounded into profit (+2.31% to $347.03, +1.61% uPL) on $5B 2027 buyback plan. Solid 19.7x P/E and +$22.8B FCF healthcare ballast; well above $321 stop."
+    },
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "hold",
+      "thesis": "MSFT rallied +4.59% to $441.03; Jan-15 $450 Call surged to $13.60-$13.68 mid (+18.3% uPL, Delta +0.45, 29 DTE). Strong fundamentals (22.8x P/E, 47.1% OpM, +$60B FCF); hold toward +60% to +100% profit target."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "hold",
+      "thesis": "TSLA rallied +3.89% to $377.67 approaching SMA20 ($380.89); option mid recovered to $13.85 (near $14.00 entry, Delta +0.43, 29 DTE). Hold while underlying stays well above $355 invalidation."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Exceptional fundamentals (14.3x P/E, +93.3% RevYoY, 66.1% OpM, +$148.7B FCF), but already up +10.73% intraday with 140% realized vol during Commerce Secretary Lutnick Senate testimony on export controls. Avoid chasing intraday spike; monitor for consolidation."
+    },
+    {
+      "symbol": "MU",
+      "action": "hold",
+      "thesis": "Standout fundamentals (11.2x P/E, +256% RevYoY, 75% OpM) and $25B NY HBM investment news, but extended +18.5% above SMA20; avoid chasing extended move."
+    }
+  ]
+}

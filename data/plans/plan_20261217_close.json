@@ -1,0 +1,41 @@
+{
+  "as_of": "2026-12-17",
+  "market_view": "Strong broad-based closing rally across US equities (QQQ +4.08% to $664.32, SPY +3.06% to $716.73, SMH +7.41% to $462.97, VIXY -8.75% to $19.63). Portfolio equity closed near $102,073.13 (+$3,360.63 day-over-day, +2.07% vs $100K baseline) with 41.7% cash ($42,577.59) and 0 open orders. Midday fundamental-driven entry into GOOG (36 shares @ $273.96) filled cleanly and finished green. All 7 positions (5 equities + 2 29-DTE monthly calls, total option exposure 4.9%) remain well above stop/invalidation levels with healthy overnight risk. Hold all positions into 2026-12-18.",
+  "decisions": [
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "Closed near $383.20 (+6.79% 1D, +19.08% 5D, +7.32% uPL) despite Musk denying SpaceX custom chip report, confirming strong institutional demand and top AI ASIC fundamentals (+66.8% YoY rev, 51.7% OpM, +$45.3B FCF). Far above SMA20 ($330.00)."
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "Closed near $119.58 (+6.54% 1D, +23.65% 5D, +10.56% uPL) extending Q2 FY27 earnings breakout. Well above $100.00 invalidation; watch trailing profit protection given high CapEx/negative FCF."
+    },
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "Closed near $259.81 (+3.95% 1D, +1.32% uPL), reclaiming SMA20 ($254.76) cleanly and holding far above $245.00 stop."
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "Closed near $347.58 (+2.61% 1D, +1.77% uPL), testing SMA20 ($348.44) on $5B 2027 share repurchase catalyst and solid 19.7x P/E +$22.8B FCF healthcare defense. Far above $321.00 stop."
+    },
+    {
+      "symbol": "GOOG",
+      "action": "hold",
+      "thesis": "New midday core fundamental entry (36 sh @ $273.96 -> $274.86, +0.33% uPL). 14.2x P/E, +22.2% YoY rev, 33.3% OpM, +$118.5B net cash, positive FCF; $1B FTC fine resolves school-AI overhang cleanly. Testing SMA20 ($275.74), stop at $255.00."
+    },
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "hold",
+      "thesis": "MSFT rallied +4.15% to $438.73 (well above $420 defense); option Bid/Ask $12.80/$13.15 (Mid $12.98, +9.13% to +12.9% uPL, 29 DTE, Delta +0.43). Healthy overnight profile; hold toward +60% to +100% target."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "hold",
+      "thesis": "TSLA rose +3.27% to $375.31 (well above $355 stop); option Bid/Ask $12.70/$13.05 (Mid $12.88, 29 DTE, Delta +0.41), comfortably above $8.40 (-40%) stop. Hold overnight."
+    }
+  ]
+}
