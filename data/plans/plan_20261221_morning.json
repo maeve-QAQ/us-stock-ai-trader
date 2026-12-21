@@ -1,0 +1,63 @@
+{
+  "as_of": "2026-12-21",
+  "market_view": "大盘延续 Risk-On 偏好，科技巨头与 AI 赛道全面大涨。账户持仓期权 MSFT (+98.7%) 与 TSLA (+66.8%) 均达止盈目标区间，执行分批止盈各卖出 1 张锁定巨额利润；同时 NVDA 消化利空放量站回 SMA20 形成右侧买点，以充沛现金增配首仓正股。",
+  "decisions": [
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "sell",
+      "order_type": "limit",
+      "qty": 1,
+      "limit_price": 21.20,
+      "time_in_force": "day",
+      "confidence": 0.85,
+      "thesis": "MSFT 期权翻倍 (+98.7% 浮盈)，触及 HANDOFF 设定的 +60%～+100% 止盈区间上限；以 Bid 现价限价卖出 1 张锁定约 +$970 净利润，剩余 1 张零风险奔跑，设移动止盈线 $18.40。",
+      "invalidation": "MSFT 正股收破 $445 或期权回撤至 $18.40 以下。"
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "sell",
+      "order_type": "limit",
+      "qty": 1,
+      "limit_price": 22.15,
+      "time_in_force": "day",
+      "confidence": 0.80,
+      "thesis": "TSLA 期权大涨 (+66.8% 浮盈)，触达 HANDOFF 设定的 +60% 止盈门槛；以 Bid 现价限价卖出 1 张锁定约 +$815 净利润，剩余 1 张继续享受欧洲 Megacharger 与亚利桑那 Robotaxi 催化，设移动止盈线 $20.00。",
+      "invalidation": "TSLA 正股跌破 $380 或期权回撤至 $20.00 以下。"
+    },
+    {
+      "symbol": "NVDA",
+      "action": "buy",
+      "order_type": "market",
+      "notional_usd": 8500,
+      "time_in_force": "day",
+      "confidence": 0.78,
+      "thesis": "监管利空钝化消化，股价放量升至 $142.37 站回 SMA20 ($140.24)，基本面硬核（P/E 14.3x、FCF +$148.7B），符合 HANDOFF 预设的右侧突破买点，建仓约 7.9% 权重首仓。",
+      "invalidation": "日线收盘跌破 SMA20 ($140.24) 或 $135.00 支撑。"
+    },
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "AI ASIC 龙头股价逼近 $400，浮盈 +11.16%，OpenAI 芯片融资担保与 UBS 2027 首推催化强烈，坚决持有。"
+    },
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "稳守 SMA20 上方，浮盈 +4.86%，AWS 与 Blackstone 50 亿美元数据中心合资落地，持有。"
+    },
+    {
+      "symbol": "GOOG",
+      "action": "hold",
+      "thesis": "跳空高开至 $291.88，浮盈 +6.54%，全股池估值最低龙头，Reddit AI 授权续期，持有。"
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "稳守 $122+，浮盈 +13.78%，云基础设施需求旺盛，持有并设 $113 移动跟踪止损。"
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "非科技防御压舱石，稳守 $345，浮盈 +1.22%，回购计划与长期现金流支撑，持有。"
+    }
+  ]
+}
