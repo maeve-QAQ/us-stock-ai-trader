@@ -1,0 +1,46 @@
+{
+  "as_of": "2026-12-22",
+  "market_view": "US equities closed with strong resilience after fully absorbing the opening shock from the US Congress Export Controls Modernization Act. Mega-cap tech, AI infrastructure, and non-tech defensives led the afternoon rebound. Portfolio equity closed at $105,587.72 (+5.59% vs $100K baseline, up +$460 from midday) with a fortress 36.6% cash cushion ($38,632.69) and 0 open orders. All 8 positions (6 equities + 2 24-DTE monthly calls) finished in safe territory with 7 of 8 firmly green. Total option exposure is only 3.4% ($3,600.00) with both contracts already de-risked by yesterday's realized profit lock-in. NVDA held above the critical $135.00 support level ($135.09). Overnight risk is exceptionally healthy; hold all 8 positions into 2026-12-23.",
+  "decisions": [
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "Closed at $272.67 (+6.33% uPL, 11.9% weight), hitting new multi-week highs and leading portfolio resilience (+1.15% 1D). Safely above SMA20 ($257.03) and far above $245.00 stop. AWS enterprise demand anchors position."
+    },
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "Closed at $388.20 (+8.72% uPL, +$1,027.95 profit, 12.1% weight). Strong afternoon rebound off morning lows ($383.99 -> $388.20). Remains +13.9% above SMA20 ($340.79) and well above entry ($357.05). Far above SMA20 / -8% trailing stop."
+    },
+    {
+      "symbol": "GOOG",
+      "action": "hold",
+      "thesis": "Closed at $285.45 (+4.19% uPL, 9.7% weight). Pushed higher near session highs, shrugging off routine EU regulatory headlines. Exceptional balance sheet (> $118B net cash) and low valuation (P/E 14.2x). Well above $255.00 stop."
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "Closed at $117.50 (+8.63% uPL, 9.2% weight). Solid cloud AI infrastructure tailwinds and enterprise IP leadership (SAIL board). Safely above $100.00 gap support and $113.00 trailing stop."
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "Closed at $344.93 (+1.00% uPL, 9.5% weight). Non-tech defensive healthcare holding positive PnL above entry ($341.52) and comfortably above 20-day low stop ($321.00). Upcoming earnings date Jan 15, 2027."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Closed at $135.09 (-4.94% uPL, 7.5% weight). Successfully defended and held above the critical $135.00 horizontal support level despite aggressive semiconductor sector headline selling. With a controlled 7.5% allocation and ample cash cushion (36.6%), maintain position overnight and monitor price action against $135.00 support at tomorrow's open."
+    },
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "hold",
+      "thesis": "Closed at $18.45 (+60.44% uPL, 1.7% weight, 24 DTE). Underlying MSFT solid ($456+), option held above $18.40 stop. Half-position was already closed at +86.96% profit yesterday; remaining contract is zero-risk pure profit. Maintain hold."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "hold",
+      "thesis": "Closed surging to $17.55 (+25.36% uPL, 1.7% weight, 24 DTE), extending huge momentum from morning $14.35 and midday $15.75. Supported by JPMorgan PT upgrade to $385 and FSD 25-country rollout. Far above $14.00 breakeven stop."
+    }
+  ]
+}

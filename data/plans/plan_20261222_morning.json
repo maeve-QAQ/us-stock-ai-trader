@@ -1,0 +1,61 @@
+{
+  "as_of": "2026-12-22",
+  "market_view": "US equities opening with divergence: US Congress passed the Export Controls Modernization Act of 2026, causing emotional opening pullbacks in semiconductors (SMH -5.06%, AMD -7.24%, MU -5.16%, NVDA -4.29%). Meanwhile, broad market, defensive and cloud/mega-cap holdings remain resilient (AMZN +0.47% to $270.87, UNH +0.72% to $350.44, GOOG -1.04% to $283.31, ORCL -2.90% to $117.83, AVGO -3.81% to $387.10). Portfolio equity stands at $105,127.77 (+5.13% vs baseline) with a robust 36.7% ($38,632.69) cash buffer. Intraday (Beijing 01:00) and pre-close (US Eastern 15:50) checks have been scheduled in the current session. Maintain disciplined hold across all 8 positions without panic-selling opening dips or chasing volatility.",
+  "decisions": [
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "Trading at $270.87 (+5.69% uPL, 11.9% weight). Demonstrating strong relative strength (+0.47% 1D) amid broader tech pullback. Supported comfortably above SMA20 ($257.01) and well above $245.00 stop. AWS data center expansion continues to anchor thesis."
+    },
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "Trading at $387.10 (+7.57% uPL, 12.1% weight). Pulling back with semiconductor sector (-3.81% 1D) but remains +13.58% above SMA20 ($340.82) and well above entry ($357.05). Core AI ASIC/networking leader. Far above SMA20 / -8% trailing stop; maintain hold."
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "Trading at $117.45 (+8.59% uPL, 9.3% weight). Solid cloud AI infrastructure tailwinds (Oracle joined SAIL board for foundational AI IP governance). Safely above $100.00 gap support and $113.00 trailing stop; maintain hold."
+    },
+    {
+      "symbol": "GOOG",
+      "action": "hold",
+      "thesis": "Trading at $282.86 (+3.25% uPL, 9.7% weight). Exceptional valuation and balance sheet quality (P/E 14.2x, net cash >$118B). Trading +2.14% above SMA20 ($277.39) and well above 20-day low ($255.00) stop. Maintain hold."
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "Trading at $350.88 (+2.74% uPL, 9.7% weight). Non-tech defensive value holding firm (+0.72% 1D). Announced Q4 and full year 2026 earnings release date for Jan 15, 2027. Comfortably above $321.00 20-day low stop; maintain hold."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Trading at $134.95-$135.88 (-5.04% uPL, 7.6% weight). Dipping at open along with broader semiconductor sector due to Congress passing export control legislation. Stop condition in HANDOFF.md is daily close below SMA20 ($140.24) or $135.00 support. As it is only opening trading and position size is a controlled 7.6%, avoid emotional selling on open tick and monitor for stabilization into midday/close."
+    },
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "hold",
+      "thesis": "Trading at $18.50 (+60.87% uPL, 1.8% weight). 1 contract was already trimmed yesterday at $21.50 (+86.96% profit), making remaining 1 contract zero-risk pure profit. Underlying MSFT is $457.52, deep ITM ($450 strike). Stop condition: MSFT breaks $445 or option hits <= $18.40. Currently above $18.40; maintain hold and monitor closely."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "hold",
+      "thesis": "Trading at $14.35 (+2.50% uPL, 1.4% weight). 1 contract was trimmed yesterday at $22.90 (+63.57% profit), fully covering total initial capital. Underlying TSLA at $387.44, above $380 stop; option above $14.00 breakeven. Catalyzed by Tesla expanding FSD Supervised to 25 countries. Maintain hold."
+    },
+    {
+      "symbol": "MU",
+      "action": "hold",
+      "thesis": "Watchlist focus: Dipped -5.16% to $764.67 following export legislation news. Fundamentals robust but need to wait for post-headline consolidation before considering entry."
+    },
+    {
+      "symbol": "DELL",
+      "action": "hold",
+      "thesis": "Watchlist focus: Dipped -5.06% to $339.39. Trading +2.0% above SMA20 ($332.75); observe whether $330-$333 support holds."
+    },
+    {
+      "symbol": "NVO",
+      "action": "hold",
+      "thesis": "Watchlist focus: Trading at $38.74 (+1.68% 1D). Defensive healthcare alternative; continue tracking relative to SMA20 ($40.37)."
+    }
+  ]
+}

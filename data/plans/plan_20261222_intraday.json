@@ -1,0 +1,56 @@
+{
+  "as_of": "2026-12-22",
+  "market_view": "Midday US market check (12:00 EST / Beijing 01:00): Market has absorbed the morning shock from the US Congress Export Controls Modernization Act. SMH (-5.51%) found support directly at its SMA20 ($439.63, trading at $440.04). VIXY remains muted at 18.39 (-9.28% vs SMA20), indicating no broad market contagion. Portfolio equity stands strong at $105,110.22 (+5.11% vs baseline) with a safe 36.8% ($38,632.69) cash buffer. 7 of 8 positions are comfortably in profit. Both option positions appreciated further during morning trading (TSLA Call +12.14% at $15.70, MSFT Call +62.17% at $18.65). NVDA is holding above the critical $135.00 support level ($135.29). No stop-loss or take-profit triggers have been breached. Maintain disciplined hold across all 8 positions through the midday session.",
+  "decisions": [
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "Trading at $271.31 (+5.77% uPL, 11.9% weight). Leading portfolio resilience (+0.63% 1D), safely above SMA20 ($257.03) and $245.00 stop. AWS data center expansion continues to provide fundamental ballast. Maintain hold."
+    },
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "Trading at $383.99 (+7.54% uPL, 12.1% weight). Consolidating above entry ($357.05) and +12.68% above SMA20 ($340.79). Top custom AI ASIC supplier; stop conditions (SMA20 / -8% trailing stop) are far below. Maintain hold."
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "Trading at $116.76 (+7.93% uPL, 9.2% weight). Firmly holding above $100.00 gap support and $113.00 trailing stop. Board appointment to SAIL enhances long-term enterprise AI ecosystem. Maintain hold."
+    },
+    {
+      "symbol": "GOOG",
+      "action": "hold",
+      "thesis": "Trading at $284.26 (+3.70% uPL, 9.7% weight). Gained ground during morning trading (+2.45% above SMA20 $277.47). Highly defensive balance sheet (> $118B net cash) shrugs off routine EU tax/antitrust headline inquiries. Far above $255.00 stop. Maintain hold."
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "Trading at $344.69 (+0.93% uPL, 9.5% weight). Defense value holding positive PnL above entry ($341.52) and comfortably above 20-day low stop ($321.00). Maintain hold."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Trading at $135.29 (-4.80% uPL, 7.6% weight). Rebounded off morning lows and successfully holding above the $135.00 key horizontal support level. Daily close stop condition in HANDOFF.md is SMA20 ($140.24) or $135.00. Controlled 7.6% allocation; continue monitoring into pre-close check (15:50 EST) before making any daily-close adjustments."
+    },
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "hold",
+      "thesis": "Trading at $18.65 (+62.17% uPL, 1.8% weight). Underlying MSFT solid at $456.81 (above $445 stop). Option price strengthened from morning $18.50 to $18.65, comfortably above $18.40 stop threshold. Remaining 1 contract is zero-risk pure profit; maintain hold."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "hold",
+      "thesis": "Trading at $15.70 (+12.14% uPL, 1.5% weight). Up significantly from morning $14.35/$14.90 as TSLA underlying rose to $388.91 (+1.23% vs SMA20) following JPMorgan price target hike to $385 and FSD 25-country expansion. Far above $14.00 breakeven stop. Maintain hold."
+    },
+    {
+      "symbol": "MU",
+      "action": "hold",
+      "thesis": "Watchlist focus: Rebounding to $769.15 (+5.53% above SMA20 $728.85). Export controls impact being digested; continue tracking."
+    },
+    {
+      "symbol": "DELL",
+      "action": "hold",
+      "thesis": "Watchlist focus: Rebounding to $342.50 (+2.85% above SMA20 $333.00). Holding support well; remain on watchlist."
+    }
+  ]
+}
