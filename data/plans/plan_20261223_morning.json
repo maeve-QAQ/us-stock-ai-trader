@@ -1,0 +1,61 @@
+{
+  "as_of": "2026-12-23",
+  "market_view": "US equities opening in a stable and resilient posture: S&P 500 (SPY 728.48, -0.02% 1D) and Nasdaq 100 (QQQ 668.77, -0.09% 1D) consolidate near multi-week highs while volatility remains subdued (VIXY 18.28, -0.52% 1D). Broad tech, cloud infrastructure, and non-tech defensives show continued strength, with AVGO (+9.35% uPL to $390.42) and AMZN (+6.12% uPL to $272.11) leading gains. Total portfolio equity stands at $105,231.55 (+5.23% vs $100K baseline) with a strong 36.7% ($38,632.69) cash buffer and 0 open orders. Both intraday (Beijing 01:00 / UTC 17:00) and pre-close (US Eastern 15:50 / UTC 20:50) checks have been scheduled within the current session. Maintain disciplined hold across all 8 positions without emotional chasing or premature selling, keeping NVDA under close observation around the $134.50-$135.00 support level.",
+  "decisions": [
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "Trading at $272.11 (+6.12% uPL, 11.9% weight). Target raised to $360 from $335 by Rosenblatt Securities. High relative strength, trading +5.2% above SMA20 ($258.08) and far above $245.00 stop loss. Enterprise AWS momentum continues to anchor core holding."
+    },
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "Trading at $390.42 (+9.35% uPL, +$1,101.21 profit, 12.2% weight). AI ASIC and custom silicon networking leader showing strong follow-through buying. Comfortably +12.5% above SMA20 ($345.40) and far above entry ($357.05). Safely above trailing stop conditions; maintain hold."
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "Trading at $116.73 (+7.92% uPL, 9.2% weight). Target raised to $234 from $225 by DZ Bank on AI infrastructure and SAIL governance leadership. Well above $100.00 gap support and $113.00 trailing stop; maintain hold."
+    },
+    {
+      "symbol": "GOOG",
+      "action": "hold",
+      "thesis": "Trading at $284.70 (+3.92% uPL, 9.7% weight). Target raised to $410 from $380 by Rosenblatt Securities. Deep value and fortress balance sheet (> $118B net cash, P/E 14.2x). Waymo $2.5M proposed fine is negligible immaterial headline. Trading safely above SMA20 ($277.94) and $255.00 stop. Maintain hold."
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "Trading at $347.35 (+1.71% uPL, 9.6% weight). Non-tech defensive healthcare holding solid gains above entry ($341.52). Raymond James reaffirmed initial 2027 EPS guidance > $23.50 as a solid baseline. Comfortably above $321.00 20-day low stop; maintain hold."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Trading at $134.61 (-5.28% uPL, 7.5% weight). Tested $134.17 at open and immediately saw buyers step in to lift price back towards $135.00. Fundamental news is mixed-to-positive (SpaceX reported to acquire $250B of chips in 2027 vs export compliance scrutiny). Invalidation condition is daily close below $135.00. With controlled 7.5% allocation and 36.7% cash buffer, avoid hasty morning shakeout selling; maintain hold and monitor closely into midday and pre-close checks."
+    },
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "hold",
+      "thesis": "Trading at $18.50-$19.30 (mid $18.90, +59.13% uPL, 1.7% weight, 23 DTE). Underlying MSFT solid at $457.18 (deep ITM $450 strike). Half-position was already realized at +86.96% profit, leaving this contract as zero-risk pure profit. Stop condition: MSFT breaks $445 or option touches <= $18.40. Both conditions safely holding; continue to hold."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "hold",
+      "thesis": "Trading at $14.80-$15.15 (mid $14.98, +2.5% uPL, 1.3% weight, 23 DTE). Underlying TSLA at $387.17, well above $380 stop. Option is well above $14.00 breakeven stop. Half-position was already realized at +63.57% profit. German regulatory approval to acquire EMAG assets supports manufacturing efficiency. Maintain hold."
+    },
+    {
+      "symbol": "MU",
+      "action": "hold",
+      "thesis": "Watchlist focus: Trading at $765.56 (+4.0% vs SMA20 $735.97). Phillip Securities adjusted target to $1,800. Continuing to digest export control headline news; wait for clear right-side base."
+    },
+    {
+      "symbol": "DELL",
+      "action": "hold",
+      "thesis": "Watchlist focus: Trading at $347.87 (+3.5% vs SMA20 $336.06). Attractive valuation (P/E 14.6x, positive FCF $11.5B). Track for potential entry if market dips provide right-side support."
+    },
+    {
+      "symbol": "NVO",
+      "action": "hold",
+      "thesis": "Watchlist focus: Trading at $39.30 (+1.37% 1D). Defensive healthcare peer; continuing regular share buyback program. Monitor relative to SMA20 ($40.32)."
+    }
+  ]
+}
