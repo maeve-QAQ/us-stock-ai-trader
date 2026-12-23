@@ -1,0 +1,56 @@
+{
+  "as_of": "2026-12-23",
+  "market_view": "US equities closed with decisive strength across AI infrastructure, enterprise cloud, and defensive leaders. Portfolio equity closed at $106,153.10 (+6.15% vs $100K baseline, up +$551.76 on the day) with a fortress 38.0% cash cushion ($40,387.67) and 0 open orders. AVGO surged to $399.15 (+11.79% uPL / +$1,389.30 profit) leading the market. NVDA validated trading discipline with a massive +4.1% afternoon rally off morning lows ($134.17 -> $139.70), defending the $135.00 support level decisively. Earlier at midday, the final 1 contract of MSFT call (MSFT270115C00450000) was locked in at $17.55 (+52.61% on the contract, bringing cumulative profit on the MSFT call position to +$1,605.00 / +69.78% total ROI), eliminating theta decay and returning $1,755.00 cash. Total option exposure is trimmed to a tiny 1.6% ($1,700.00, TSLA 23-DTE Call with underlying at $393.52 ITM and principal already fully repaid). Overnight risk is exceptionally healthy; hold all 7 positions into 2026-12-24.",
+  "decisions": [
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "Closed at $272.68 (+6.34% uPL, 11.8% weight). Target raised to $360 by Rosenblatt. Consistently outperforming, safely above SMA20 ($258.08) and far above $245.00 stop loss."
+    },
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "Closed at $399.15 (+11.79% uPL, +$1,389.30 profit, 12.4% weight). Upgraded by Erste Group to 'Buy'. Explosive momentum, +15.6% above SMA20 ($345.40) and far above entry ($357.05). Safely above trailing stop."
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "Closed at $117.81 (+8.92% uPL, 9.2% weight). Target raised to $234 by DZ Bank. Solid cloud AI tailwinds. Safely above $100.00 gap support and $113.00 trailing stop."
+    },
+    {
+      "symbol": "GOOG",
+      "action": "hold",
+      "thesis": "Closed at $285.40 (+4.18% uPL, 9.7% weight). Target raised to $410 by Rosenblatt. Ultra-strong balance sheet, trading safely above SMA20 ($277.94) and $255.00 stop."
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "Closed at $346.67 (+1.51% uPL, 9.5% weight). Non-tech defensive healthcare holding solid gains above entry ($341.52). Far above $321.00 stop."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Closed at $139.70 (-1.70% uPL, 7.8% weight). Strong rebound from morning low $134.17 to near $140.00, affirming that holding through early morning volatility was the right discipline. Re-approaching SMA20 ($140.24) and comfortably above $135.00 invalidation level."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "hold",
+      "thesis": "Closed at $17.00-$17.25 (mid $17.12, +21.43% uPL, 1.6% weight, 23 DTE). Underlying TSLA closed strong at $393.52, well inside the money ($390 strike). Capital was already fully covered by previous half-trim ($890 profit locked); contract carries zero principal risk and remains comfortably above $14.00 breakeven stop."
+    },
+    {
+      "symbol": "MU",
+      "action": "hold",
+      "thesis": "Watchlist focus: Trading at $765.56 (+4.0% vs SMA20). Continue tracking post-export law consolidation."
+    },
+    {
+      "symbol": "DELL",
+      "action": "hold",
+      "thesis": "Watchlist focus: Trading at $347.87 (+3.5% vs SMA20). High value AI server provider; monitor for entry opportunity."
+    },
+    {
+      "symbol": "NVO",
+      "action": "hold",
+      "thesis": "Watchlist focus: Trading at $39.30. Defensive healthcare peer; continuing regular share buyback."
+    }
+  ]
+}
