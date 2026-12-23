@@ -1,0 +1,67 @@
+{
+  "as_of": "2026-12-23",
+  "market_view": "US equities demonstrate strong resilience at midday (SPY 728+, QQQ 668+, VIXY 18.28 subdued). Portfolio equity climbed to $105,493.03 (+5.49% vs $100K baseline) with $38,632.69 (36.6%) cash before adjustments. Broadcom (AVGO) surged to $395.18 (+10.68% uPL / +$1,258.29 profit) on Erste Group 'Buy' upgrade, and NVIDIA (NVDA) staged a textbook rebound from morning low ($134.17) back above $135.00 to $135.55 (+0.49% 1D), successfully defending its critical horizontal support. In strict accordance with HANDOFF.md exit discipline, MSFT call (MSFT270115C00450000) has touched the trailing profit protection line of <= $18.40 (current quote $17.45 - $18.45, mid $17.95). Executing disciplined limit sell to close the final 1 contract at $17.40, locking in an additional +$595 profit (total realized profit on MSFT options reaches +$1,595 / +69% overall ROI), eliminating theta decay (-$0.30/day), and boosting cash buffer to >38%. All other 7 positions remain comfortably protected and held.",
+  "decisions": [
+    {
+      "symbol": "MSFT270115C00450000",
+      "action": "sell",
+      "order_type": "limit",
+      "qty": 1,
+      "limit_price": 17.40,
+      "time_in_force": "day",
+      "confidence": 0.88,
+      "thesis": "MSFT 期权报价回撤至 $17.45-$18.45（中价 $17.95），已触及 HANDOFF.md 预设的 <= $18.40 移动止盈清仓底线；以限价 $17.40 卖出平仓剩余 1 张，锁定约 +$595 净利润（全仓 2 张累计实现利润逾 +$1,595 / 总投资回报率 +69.3%），彻底消除剩余 23 天 Theta 时间价值衰减风险，现金回笼逾 $1,740 至 38% 以上。",
+      "invalidation": "已触发止盈纪律平仓，锁定确定性利润。"
+    },
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "Trading at $395.18 (+10.68% uPL, +$1,258.29 profit, 12.4% weight). Upgraded by Erste Group to 'Buy'. Demonstrating massive leadership, +14.3% above SMA20 ($345.40) and far above entry ($357.05). Maintain hold."
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "Trading at $135.55 (-4.62% uPL, 7.6% weight). Successfully defended and held $135.00 support, bouncing from morning low $134.17 to positive on the day (+0.49% 1D). Confirmed by NVIDIA disclosing $70B in 2026 AI investments and SpaceX chip reports. Invalidation remains daily close below $135.00; maintain hold."
+    },
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "Trading at $270.64 (+5.54% uPL, 11.8% weight). Target raised to $360 by Rosenblatt. Consolidating comfortably above SMA20 ($258.08) and far above $245.00 stop loss; maintain hold."
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "Trading at $116.88 (+8.06% uPL, 9.2% weight). Target raised to $234 by DZ Bank. Solid cloud AI tailwinds. Safely above $100.00 gap support and $113.00 trailing stop; maintain hold."
+    },
+    {
+      "symbol": "GOOG",
+      "action": "hold",
+      "thesis": "Trading at $284.08 (+3.69% uPL, 9.7% weight). Target raised to $410 by Rosenblatt. Ultra-strong balance sheet, trading safely above SMA20 ($277.94) and $255.00 stop; maintain hold."
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "Trading at $347.85 (+1.85% uPL, 9.6% weight). Non-tech defensive healthcare holding solid gains above entry ($341.52). Far above $321.00 stop; maintain hold."
+    },
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "hold",
+      "thesis": "Trading at $16.05-$16.65 (mid $16.48, +17.7% uPL, 1.5% weight, 23 DTE). Underlying TSLA pushed to $390.71, entering in-the-money territory. Half-position was already realized at +63.57% profit; current contract has zero risk on original capital and is safely above $14.00 breakeven stop. Maintain hold."
+    },
+    {
+      "symbol": "MU",
+      "action": "hold",
+      "thesis": "Watchlist focus: Trading at $765.56 (+4.0% vs SMA20). Continuing to digest export control news; maintain patience and observe."
+    },
+    {
+      "symbol": "DELL",
+      "action": "hold",
+      "thesis": "Watchlist focus: Trading at $347.87 (+3.5% vs SMA20). High value infrastructure play; continue tracking."
+    },
+    {
+      "symbol": "NVO",
+      "action": "hold",
+      "thesis": "Watchlist focus: Trading at $39.30 (+1.37% 1D). Defensive healthcare alternative; observe near SMA20."
+    }
+  ]
+}
