@@ -108,12 +108,16 @@ python3 -m unittest discover -s tests -v                        # 运行 35 项�
 ### 每日单会话联动架构（每天 1 个新对话，跨日靠 GitHub `HANDOFF.md` 交接）
 1. **开盘巡检（唯一循环 Cron：`35 9 * * 1-5`，`America/New_York`，每次开新对话）**：
    - 先 `git pull --ff-only` 并完整通读 `HANDOFF.md`，再运行 `python3 trader.py status` 确认 `is_open`。
-   - 若休市/节假日：简短说明并跳过（**不创建**当日盘中与尾盘一次性任务）。
-   - 若已开盘：在当前新对话内，用 Python `zoneinfo` 精准计算当日两个一次性触发时间，并通过 `create_trigger`（`schedule_type="one_off"`、`resume_current_conversation=true`）预约**当日盘中巡检（北京次日 `01:00`）**与**当日尾盘巡检（美东当日 `15:50`）**，然后继续完成早盘 `brief` / `options` / 交易与汇报。
+   - 若休市/节假日：简短说明并跳过（**不创建**当日午盘、午后与尾盘一次性任务）。
+   - 若已开盘：在当前新对话内，用 Python `zoneinfo` 精准计算当日三个一次性触发时间（**2026-12-24 经用户明确批准新增美东 `14:30` 午后巡检，优先按此三段执行**）：
+     `python3 -c "from datetime import datetime, time, timedelta; from zoneinfo import ZoneInfo; ny = datetime.now(ZoneInfo('America/New_York')).date(); print('MIDDAY:', datetime.combine(ny + timedelta(days=1), time(1, 0), ZoneInfo('Asia/Shanghai')).isoformat()); print('AFTERNOON:', datetime.combine(ny, time(14, 30), ZoneInfo('America/New_York')).isoformat()); print('CLOSE:', datetime.combine(ny, time(15, 50), ZoneInfo('America/New_York')).isoformat())"`
+     并通过 `create_trigger`（`schedule_type="one_off"`、`resume_current_conversation=true`）预约**当日午盘巡检（北京次日 `01:00`）**、**当日午后巡检（美东当日 `14:30`）**与**当日尾盘巡检（美东当日 `15:50`）**，然后继续完成早盘 `brief` / `options` / 交易与汇报。
    - **严禁删除或修改每日循环的开盘 Cron 触发器**。
-2. **盘中巡检（由当日开盘 AI 预约的 `one_off`，继续当日对话，北京时间次日 `01:00`）**：
+2. **午盘巡检（由当日开盘 AI 预约的 `one_off`，继续当日对话，北京时间次日 `01:00`）**：
    - 继承当日早盘上下文，检查 `is_open` → `brief` → 复核正股与期权盘中表现、止盈止损与突发新闻风险，仅在触发风控或高确定性机会时经 `--dry-run` 后执行。
-3. **尾盘巡检（由当日开盘 AI 预约的 `one_off`，继续当日对话，美东当日 `15:50`）**：
+3. **午后巡检（由当日开盘 AI 预约的 `one_off`，继续当日对话，美东当日 `14:30`）**：
+   - 填补午盘到尾盘近 4 小时盲区，覆盖 13:00 ET 美债拍卖、14:00 ET FOMC 决议/纪要及午后机构趋势启动，同时保留 90 分钟充裕流动性处理期权移动止盈与闲置现金右侧机会（半日市提前收盘时 `is_open=False` 自动跳过）。
+4. **尾盘巡检（由当日开盘 AI 预约的 `one_off`，继续当日对话，美东当日 `15:50`）**：
    - 核查未成交挂单、日线收盘是否触及止损/失效位及期权 DTE/隔夜风险，必要时尾盘调仓并运行 `python3 trader.py review`。
    - **收盘交接必做（即使遇到半日市已提前收盘也要更新状态）**：更新 `HANDOFF.md` 中的账户快照、全部持仓（实际均价/现价/权重/核心逻辑/最新止损与失效条件）、观望标的与当日执行记录；仅 `git add HANDOFF.md`（及当日新增的 `data/plans/plan_*.json`，严禁添加 `.env` 或密钥），核查 `git diff --cached` 无密钥泄露后执行 `git commit` 与 `git pull --rebase origin main && git push origin main`，确保次日新对话克隆到最新交接文档。
 
