@@ -7,15 +7,19 @@ import email.utils
 import html
 import json
 import re
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
 from src.models import EarningsEvent, MacroEvent, NewsItem
+
+_CALENDAR_CACHE_LOCK = threading.Lock()
 
 ET_ZONE = ZoneInfo("America/New_York")
 
@@ -255,14 +259,81 @@ def _norm_headline_key(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
 
 
+def _load_calendar_cache(cache_path: Optional[Path]) -> Dict[str, Any]:
+    if cache_path is None or not cache_path.exists():
+        return {}
+    try:
+        raw = json.loads(cache_path.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_calendar_cache(
+    cache_path: Optional[Path],
+    earnings: Optional[Sequence[EarningsEvent]] = None,
+    macro: Optional[Sequence[MacroEvent]] = None,
+) -> None:
+    if cache_path is None:
+        return
+    if earnings is None and macro is None:
+        return
+    with _CALENDAR_CACHE_LOCK:
+        try:
+            payload = _load_calendar_cache(cache_path)
+            now_iso = datetime.now(timezone.utc).isoformat()
+            payload["updated_at_utc"] = now_iso
+            if earnings is not None:
+                # Merge by symbol while preserving fresher dates
+                merged_earn: Dict[str, Dict[str, Any]] = {}
+                for raw in payload.get("earnings") or []:
+                    if isinstance(raw, dict) and raw.get("symbol"):
+                        merged_earn[str(raw["symbol"]).upper()] = raw
+                for ev in earnings:
+                    rec = ev.to_dict()
+                    rec["is_held"] = False
+                    if "(cached)" in str(rec.get("source", "")):
+                        rec["source"] = str(rec["source"]).replace("(cached)", "")
+                    merged_earn[ev.symbol.upper()] = rec
+                payload["earnings"] = sorted(
+                    merged_earn.values(),
+                    key=lambda r: (str(r.get("date", "")), str(r.get("symbol", ""))),
+                )
+                payload["earnings_updated_at_utc"] = now_iso
+            if macro is not None:
+                clean_macro: List[Dict[str, Any]] = []
+                for ev in macro:
+                    rec = ev.to_dict()
+                    if "(cached)" in str(rec.get("source", "")):
+                        rec["source"] = str(rec["source"]).replace("(cached)", "")
+                    clean_macro.append(rec)
+                clean_macro.sort(
+                    key=lambda r: (
+                        str(r.get("date", "")),
+                        str(r.get("time_et", "")),
+                        0 if r.get("impact") == "HIGH" else 1,
+                        str(r.get("title", "")),
+                    )
+                )
+                payload["macro"] = clean_macro
+                payload["macro_updated_at_utc"] = now_iso
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = cache_path.with_suffix(cache_path.suffix + ".tmp")
+            tmp_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+            tmp_path.replace(cache_path)
+        except Exception:
+            pass
+
+
 def fetch_upcoming_earnings(
     symbols: Sequence[str],
     as_of_date: date,
     days: int = 7,
     held_symbols: Optional[Sequence[str]] = None,
     timeout: int = 10,
+    cache_path: Optional[Path] = None,
 ) -> Tuple[List[EarningsEvent], List[EarningsEvent], Optional[str]]:
-    """Fetch upcoming earnings dates via TradingView Scanner API for watchlist/held stocks."""
+    """Fetch upcoming earnings dates via TradingView Scanner API, with local/repo cache fallback."""
     held_set = {s.strip().upper() for s in (held_symbols or []) if s.strip()}
     clean_syms = sorted(
         {
@@ -308,6 +379,44 @@ def fetch_upcoming_earnings(
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             raw_json = json.loads(resp.read().decode("utf-8"))
     except Exception as exc:
+        if cache_path is not None:
+            cached = _load_calendar_cache(cache_path)
+            raw_items = cached.get("earnings") or []
+            ts = str(cached.get("earnings_updated_at_utc") or cached.get("updated_at_utc") or "")
+            sym_set = set(clean_syms)
+            within_c: List[EarningsEvent] = []
+            beyond_c: List[EarningsEvent] = []
+            for rec in raw_items:
+                if not isinstance(rec, dict):
+                    continue
+                ev = EarningsEvent.from_dict(rec)
+                if not ev.symbol or ev.symbol not in sym_set or not ev.date:
+                    continue
+                try:
+                    ev_date = date.fromisoformat(ev.date)
+                except ValueError:
+                    continue
+                days_until = (ev_date - as_of_date).days
+                if days_until < 0:
+                    continue
+                ev.days_until = days_until
+                ev.is_held = ev.symbol in held_set
+                if "(cached)" not in ev.source:
+                    ev.source = f"{ev.source}(cached)"
+                if days_until <= days:
+                    within_c.append(ev)
+                else:
+                    beyond_c.append(ev)
+            within_c.sort(key=lambda e: (e.date, e.symbol))
+            beyond_c.sort(key=lambda e: (e.date, e.symbol))
+            total_restored = len(within_c) + len(beyond_c)
+            if total_restored > 0:
+                ts_tag = ts[:16].replace("T", " ") if ts else "unknown"
+                warn = (
+                    f"Earnings calendar live fetch unavailable ({exc}); "
+                    f"loaded {total_restored} cached event(s) from {ts_tag} UTC"
+                )
+                return within_c, beyond_c[:5], warn
         return [], [], f"Earnings calendar unavailable: {exc}"
 
     best_rows: Dict[str, Tuple[Tuple[int, int], List[Any]]] = {}
@@ -330,6 +439,7 @@ def fetch_upcoming_earnings(
 
     within_window: List[EarningsEvent] = []
     beyond_window: List[EarningsEvent] = []
+    all_upcoming: List[EarningsEvent] = []
     for sym, (_, cols) in best_rows.items():
         nxt_epoch = cols[3]
         nxt_td_epoch = cols[4]
@@ -370,10 +480,14 @@ def fetch_upcoming_earnings(
             is_held=sym in held_set,
             source="tradingview",
         )
+        all_upcoming.append(ev)
         if days_until <= days:
             within_window.append(ev)
         else:
             beyond_window.append(ev)
+
+    if all_upcoming and cache_path is not None:
+        _save_calendar_cache(cache_path, earnings=all_upcoming)
 
     within_window.sort(key=lambda e: (e.date, e.symbol))
     beyond_window.sort(key=lambda e: (e.date, e.symbol))
@@ -669,20 +783,59 @@ def fetch_upcoming_macro_events(
     as_of_date: date,
     days: int = 7,
     timeout: int = 10,
+    cache_path: Optional[Path] = None,
+    cache_horizon_days: int = 30,
 ) -> Tuple[List[MacroEvent], Optional[str]]:
-    """Fetch upcoming US macro releases (TradingView primary, ForexFactory fallback, + Fed FOMC)."""
+    """Fetch upcoming US macro releases (TradingView primary, ForexFactory & cache fallback, + Fed FOMC)."""
     warning: Optional[str] = None
     events: List[MacroEvent] = []
+    fetch_days = max(days, cache_horizon_days) if cache_path is not None else days
+    live_ok = False
 
     try:
-        events = _fetch_tv_macro_events(as_of_date=as_of_date, days=days, timeout=timeout)
+        events = _fetch_tv_macro_events(as_of_date=as_of_date, days=fetch_days, timeout=timeout)
+        live_ok = True
     except Exception as tv_exc:
         try:
-            events = _fetch_ff_macro_events(as_of_date=as_of_date, days=days, timeout=timeout)
+            events = _fetch_ff_macro_events(as_of_date=as_of_date, days=fetch_days, timeout=timeout)
+            live_ok = True
             warning = f"Macro calendar using fallback source (TradingView error: {tv_exc})"
         except Exception as ff_exc:
             warning = f"Macro calendar unavailable: {tv_exc}; fallback error: {ff_exc}"
             events = []
+            if cache_path is not None:
+                cached = _load_calendar_cache(cache_path)
+                raw_items = cached.get("macro") or []
+                ts = str(cached.get("macro_updated_at_utc") or cached.get("updated_at_utc") or "")
+                restored_all: List[MacroEvent] = []
+                for rec in raw_items:
+                    if not isinstance(rec, dict):
+                        continue
+                    ev = MacroEvent.from_dict(rec)
+                    if not ev.date or not ev.title:
+                        continue
+                    try:
+                        ev_dt = date.fromisoformat(ev.date)
+                    except ValueError:
+                        continue
+                    days_until = (ev_dt - as_of_date).days
+                    if days_until < 0:
+                        continue
+                    ev.days_until = days_until
+                    if ev.source and "(cached)" not in ev.source:
+                        ev.source = f"{ev.source}(cached)"
+                    elif not ev.source:
+                        ev.source = "cache"
+                    restored_all.append(ev)
+                if restored_all:
+                    events = restored_all
+                    in_win_count = sum(1 for e in restored_all if e.days_until <= days)
+                    ts_tag = ts[:16].replace("T", " ") if ts else "unknown"
+                    warning = (
+                        f"Macro calendar live fetch unavailable; "
+                        f"loaded {in_win_count} cached event(s) in {days}d window "
+                        f"({len(restored_all)} total cached) from {ts_tag} UTC"
+                    )
 
     # Merge official FOMC dates so rate decisions are never missed
     fomc_dates = _fetch_fomc_decisions(timeout=min(timeout, 8))
@@ -693,7 +846,7 @@ def fetch_upcoming_macro_events(
         except ValueError:
             continue
         days_until = (ev_dt - as_of_date).days
-        if 0 <= days_until <= days and iso_dt not in existing_fomc_dates:
+        if 0 <= days_until <= fetch_days and iso_dt not in existing_fomc_dates:
             events.append(
                 MacroEvent(
                     date=iso_dt,
@@ -721,8 +874,13 @@ def fetch_upcoming_macro_events(
             if new_score > prev_score:
                 deduped[key] = ev
 
-    result = list(deduped.values())
-    result.sort(key=lambda e: (e.date, e.time_et, 0 if e.impact == "HIGH" else 1, e.title))
+    all_deduped = list(deduped.values())
+    all_deduped.sort(key=lambda e: (e.date, e.time_et, 0 if e.impact == "HIGH" else 1, e.title))
+
+    if live_ok and cache_path is not None and all_deduped:
+        _save_calendar_cache(cache_path, macro=all_deduped)
+
+    result = [e for e in all_deduped if 0 <= e.days_until <= days]
     return result, warning
 
 

@@ -1,0 +1,44 @@
+name: Refresh Intel Cache
+
+on:
+  schedule:
+    # Mon-Fri 13:00 UTC (08:00 EST in winter / 09:00 EDT in summer, always before 09:35 ET open check)
+    - cron: "0 13 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-intel-cache
+  cancel-in-progress: false
+
+jobs:
+  refresh-cache:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh fundamentals & calendar caches
+        run: python3 trader.py refresh-cache --calendar-days 45
+
+      - name: Commit and push updated caches
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/fundamentals_cache.json data/calendar_cache.json
+          if git diff --cached --quiet; then
+            echo "No cache changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: refresh fundamentals and calendar cache ($(date -u +%Y-%m-%d))"
+          git pull --rebase origin main
+          git push origin main

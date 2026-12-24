@@ -27,7 +27,14 @@ from src.journal import (
     generate_review_report,
     load_entries,
 )
-from src.market_intel import clean_text, fetch_google_stock_news, smart_truncate
+from src.market_intel import (
+    clean_text,
+    fetch_google_stock_news,
+    fetch_upcoming_earnings,
+    fetch_upcoming_macro_events,
+    resolve_et_date,
+    smart_truncate,
+)
 from src.models import DecisionPlan, NewsItem, OptionQuote
 from src.options import is_option_symbol, parse_occ_symbol
 from src.risk import RiskEngine
@@ -537,6 +544,53 @@ def _cmd_fundamentals(
     return 0
 
 
+def _cmd_refresh_cache(
+    config: Dict[str, Any],
+    project_root: Path,
+    symbols: List[str],
+    calendar_days: int = 45,
+    strict: bool = False,
+) -> int:
+    """Refresh repo-tracked fundamentals and calendar caches without requiring broker credentials."""
+    target_syms = [s.strip().upper() for s in symbols if s.strip()]
+    if not target_syms:
+        target_syms = sorted(set(config.get("watchlist", [])))
+
+    today_et = resolve_et_date("")
+    fund_cache = project_root / "data" / "fundamentals_cache.json"
+    cal_cache = project_root / "data" / "calendar_cache.json"
+
+    fundamentals, warn_f = fetch_fundamentals(target_syms, cache_path=fund_cache)
+    earn_in, earn_next, warn_e = fetch_upcoming_earnings(
+        target_syms,
+        as_of_date=today_et,
+        days=calendar_days,
+        cache_path=cal_cache,
+    )
+    macro_events, warn_m = fetch_upcoming_macro_events(
+        as_of_date=today_et,
+        days=calendar_days,
+        cache_path=cal_cache,
+        cache_horizon_days=calendar_days,
+    )
+
+    live_fund = sum(1 for f in fundamentals if "(cached)" not in f.source)
+    live_earn = sum(1 for e in (*earn_in, *earn_next) if "(cached)" not in e.source)
+    live_macro = sum(1 for m in macro_events if "(cached)" not in m.source and m.source != "federalreserve.gov")
+
+    print(f"Cache refresh complete (as_of={today_et.isoformat()}, horizon={calendar_days}d):")
+    print(f"  Fundamentals : {len(fundamentals)} total ({live_fund} live) -> {fund_cache}")
+    print(f"  Earnings     : {len(earn_in) + len(earn_next)} in view ({live_earn} live) -> {cal_cache}")
+    print(f"  Macro events : {len(macro_events)} in view ({live_macro} live) -> {cal_cache}")
+    for label, warn in (("Fundamentals", warn_f), ("Earnings", warn_e), ("Macro", warn_m)):
+        if warn:
+            print(f"  ! {label}: {warn}")
+
+    if strict and (live_fund == 0 or (warn_e and "unavailable" in warn_e.lower())):
+        return 1
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="US Stock AI Paper Trader (Local Drill & Alpaca Paper)")
     parser.add_argument(
@@ -590,6 +644,27 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional ticker symbol(s) to inspect/compare (e.g. GOOG AMZN). Omit to scan full watchlist.",
     )
     p_fund.add_argument("--json", action="store_true", help="Output fundamentals as raw JSON.")
+
+    p_cache = sub.add_parser(
+        "refresh-cache",
+        help="Refresh data/fundamentals_cache.json and data/calendar_cache.json (no Alpaca credentials required).",
+    )
+    p_cache.add_argument(
+        "symbols",
+        nargs="*",
+        help="Optional ticker symbol(s). Omit to refresh full watchlist from config.json.",
+    )
+    p_cache.add_argument(
+        "--calendar-days",
+        type=int,
+        default=45,
+        help="Forward horizon in days for cached earnings and macro calendars (default: 45).",
+    )
+    p_cache.add_argument(
+        "--strict",
+        action="store_true",
+        help="Exit non-zero if live fundamentals or earnings refresh fails.",
+    )
     return parser
 
 
@@ -601,6 +676,15 @@ def main(argv: Optional[List[str]] = None, project_root: Optional[Path] = None) 
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "refresh-cache":
+            return _cmd_refresh_cache(
+                config=config,
+                project_root=root,
+                symbols=list(args.symbols),
+                calendar_days=int(args.calendar_days),
+                strict=bool(args.strict),
+            )
+
         broker = _create_broker(config, root, args.broker)
         if args.command == "status":
             return _cmd_status(broker)

@@ -93,8 +93,33 @@ def _apply_live_price_adjustments(
     snap: FundamentalSnapshot,
     live_price: Optional[float],
 ) -> FundamentalSnapshot:
+    prev_price = snap.as_of_price
     ref_price = live_price if (live_price is not None and live_price > 0) else snap.as_of_price
     if ref_price is not None and ref_price > 0:
+        if prev_price is not None and prev_price > 0 and abs(ref_price - prev_price) / prev_price > 1e-4:
+            ratio = float(ref_price) / float(prev_price)
+            if snap.market_cap is not None and snap.market_cap > 0:
+                snap.market_cap = round(snap.market_cap * ratio, 2)
+            if snap.eps_diluted_ttm is not None and snap.eps_diluted_ttm > 0:
+                snap.pe_ttm = round(ref_price / snap.eps_diluted_ttm, 2)
+            elif snap.pe_ttm is not None and snap.pe_ttm > 0:
+                snap.pe_ttm = round(snap.pe_ttm * ratio, 2)
+            if snap.ps_ttm is not None and snap.ps_ttm > 0:
+                snap.ps_ttm = round(snap.ps_ttm * ratio, 2)
+            if snap.pb_fq is not None and snap.pb_fq > 0:
+                snap.pb_fq = round(snap.pb_fq * ratio, 2)
+            if snap.price_fcf_ttm is not None and snap.price_fcf_ttm > 0:
+                snap.price_fcf_ttm = round(snap.price_fcf_ttm * ratio, 2)
+            if (
+                snap.market_cap is not None
+                and snap.total_debt_fq is not None
+                and snap.cash_and_st_inv_fq is not None
+            ):
+                new_ev = snap.market_cap + snap.total_debt_fq - snap.cash_and_st_inv_fq
+                if snap.enterprise_value is not None and snap.enterprise_value > 0 and snap.ev_ebitda_ttm is not None:
+                    snap.ev_ebitda_ttm = round(snap.ev_ebitda_ttm * (new_ev / snap.enterprise_value), 2)
+                snap.enterprise_value = round(new_ev, 2)
+
         snap.as_of_price = round(float(ref_price), 2)
         if snap.price_target_avg is not None and snap.price_target_avg > 0:
             snap.price_target_upside_pct = round(((snap.price_target_avg / ref_price) - 1.0) * 100.0, 2)
@@ -606,7 +631,8 @@ def fetch_fundamentals(
         for sym in missing:
             snap = cached_map.get(sym)
             if snap is not None:
-                snap.source = f"{snap.source}(cached)"
+                if "(cached)" not in snap.source:
+                    snap.source = f"{snap.source}(cached)"
                 _apply_live_price_adjustments(snap, price_map.get(sym))
                 by_sym[sym] = snap
                 restored += 1

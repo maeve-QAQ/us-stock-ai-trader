@@ -1102,6 +1102,218 @@ class MarketIntelAndBriefingTests(unittest.TestCase):
             self.assertEqual(trader.main(["fundamentals"], project_root=root), 0)
             self.assertEqual(trader.main(["fundamentals", "GOOG", "--json"], project_root=root), 0)
 
+    def test_fundamentals_cache_live_price_rescaling(self) -> None:
+        from src.fundamentals import _TV_FUNDAMENTAL_COLUMNS, fetch_fundamentals
+
+        def _row(overrides: dict) -> dict:
+            return {"d": [overrides.get(col) for col in _TV_FUNDAMENTAL_COLUMNS]}
+
+        payload = {
+            "totalCount": 1,
+            "data": [
+                _row({
+                    "name": "NVDA",
+                    "exchange": "NASDAQ",
+                    "type": "stock",
+                    "description": "NVIDIA Corp",
+                    "close": 100.0,
+                    "market_cap_basic": 2_500_000_000_000.0,
+                    "price_earnings_ttm": 20.0,
+                    "earnings_per_share_diluted_ttm": 5.0,
+                    "price_sales_current": 15.0,
+                    "cash_n_short_term_invest_fq": 50_000_000_000.0,
+                    "total_debt_fq": 10_000_000_000.0,
+                    "price_target_average": 150.0,
+                })
+            ],
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_path = Path(tmp) / "fundamentals_cache.json"
+            with patch(
+                "src.fundamentals.urllib.request.urlopen",
+                return_value=_FakeHTTPResponse(json.dumps(payload).encode("utf-8")),
+            ):
+                snaps, _ = fetch_fundamentals(["NVDA"], cache_path=cache_path)
+            self.assertEqual(snaps[0].pe_ttm, 20.0)
+
+            # Offline restore with live price +20% ($120) -> P/E becomes 24.0, MCap becomes $3.0T, upside +25%
+            with patch("src.fundamentals.urllib.request.urlopen", side_effect=OSError("offline")), patch(
+                "src.fundamentals.time.sleep", return_value=None
+            ):
+                cached, warn = fetch_fundamentals(
+                    ["NVDA"],
+                    latest_prices={"NVDA": 120.0},
+                    cache_path=cache_path,
+                )
+            self.assertEqual(len(cached), 1)
+            self.assertEqual(cached[0].as_of_price, 120.0)
+            self.assertAlmostEqual(cached[0].pe_ttm, 24.0, places=2)
+            self.assertAlmostEqual(cached[0].market_cap, 3_000_000_000_000.0, delta=1e6)
+            self.assertAlmostEqual(cached[0].ps_ttm, 18.0, places=2)
+            self.assertAlmostEqual(cached[0].price_target_upside_pct, 25.0, places=2)
+            self.assertEqual(cached[0].source, "tradingview(cached)")
+            self.assertIsNotNone(warn)
+
+    def test_calendar_cache_save_and_offline_fallback(self) -> None:
+        from datetime import date, datetime, timezone
+        from src.market_intel import fetch_upcoming_earnings, fetch_upcoming_macro_events
+
+        earn_ts1 = datetime(2026, 12, 26, 11, 30, tzinfo=timezone.utc).timestamp()  # BMO
+        earn_ts2 = datetime(2027, 1, 15, 11, 30, tzinfo=timezone.utc).timestamp()   # BMO
+        tv_earn_payload = {
+            "totalCount": 2,
+            "data": [
+                {"d": ["NVDA", "NASDAQ", "stock", earn_ts1, earn_ts1, 1.15, 55_000_000_000.0]},
+                {"d": ["UNH", "NYSE", "stock", earn_ts2, earn_ts2, 5.80, 108_000_000_000.0]},
+            ],
+        }
+        tv_macro_payload = {
+            "result": [
+                {
+                    "title": "Non Farm Payrolls",
+                    "indicator": "Non-Farm Payrolls",
+                    "importance": 1,
+                    "date": "2027-01-08T13:30:00Z",
+                    "forecast": 180,
+                    "previous": 195,
+                    "unit": "K",
+                },
+                {
+                    "title": "Core Inflation Rate MoM",
+                    "indicator": "Core CPI",
+                    "importance": 1,
+                    "date": "2026-12-28T13:30:00Z",
+                    "forecast": 0.2,
+                    "previous": 0.3,
+                    "unit": "%",
+                },
+            ]
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cal_cache = Path(tmp) / "calendar_cache.json"
+
+            # Populate cache while online (as_of 2026-12-23)
+            with patch(
+                "src.market_intel.urllib.request.urlopen",
+                return_value=_FakeHTTPResponse(json.dumps(tv_earn_payload).encode("utf-8")),
+            ):
+                in_7d, beyond, warn_e = fetch_upcoming_earnings(
+                    ["NVDA", "UNH"],
+                    as_of_date=date(2026, 12, 23),
+                    days=7,
+                    held_symbols=["UNH"],
+                    cache_path=cal_cache,
+                )
+            self.assertIsNone(warn_e)
+            self.assertEqual(len(in_7d), 1)
+            self.assertEqual(len(beyond), 1)
+
+            def _macro_online(req, timeout=10):
+                url = req.full_url if hasattr(req, "full_url") else str(req)
+                if "economic-calendar.tradingview.com" in url:
+                    return _FakeHTTPResponse(json.dumps(tv_macro_payload).encode("utf-8"))
+                raise OSError("skip fed")
+
+            with patch("src.market_intel.urllib.request.urlopen", side_effect=_macro_online):
+                macro_7d, warn_m = fetch_upcoming_macro_events(
+                    as_of_date=date(2026, 12, 23),
+                    days=7,
+                    cache_path=cal_cache,
+                    cache_horizon_days=30,
+                )
+            self.assertIsNone(warn_m)
+            self.assertEqual([m.category for m in macro_7d], ["CPI"])
+            self.assertTrue(cal_cache.exists())
+
+            # Now completely offline on a LATER date (2027-01-05):
+            # - NVDA (2026-12-26) is past -> dropped; UNH (2027-01-15) -> D+10 in beyond_window with is_held=True
+            # - Core CPI (2026-12-28) is past -> dropped; NFP (2027-01-08) -> D+3 in 7-day window!
+            with patch("src.market_intel.urllib.request.urlopen", side_effect=OSError("offline")):
+                c_in, c_next, c_warn_e = fetch_upcoming_earnings(
+                    ["NVDA", "UNH"],
+                    as_of_date=date(2027, 1, 5),
+                    days=7,
+                    held_symbols=["UNH"],
+                    cache_path=cal_cache,
+                )
+                c_macro, c_warn_m = fetch_upcoming_macro_events(
+                    as_of_date=date(2027, 1, 5),
+                    days=7,
+                    cache_path=cal_cache,
+                )
+
+            self.assertEqual(len(c_in), 0)
+            self.assertEqual(len(c_next), 1)
+            self.assertEqual(c_next[0].symbol, "UNH")
+            self.assertEqual(c_next[0].days_until, 10)
+            self.assertTrue(c_next[0].is_held)
+            self.assertIn("cached", c_next[0].source)
+            self.assertIn("cached", (c_warn_e or "").lower())
+
+            self.assertEqual(len(c_macro), 1)
+            self.assertEqual(c_macro[0].category, "NFP")
+            self.assertEqual(c_macro[0].days_until, 3)
+            self.assertIn("cached", c_macro[0].source)
+            self.assertIn("cached", (c_warn_m or "").lower())
+
+    def test_cli_refresh_cache_without_alpaca_credentials(self) -> None:
+        from src.fundamentals import _TV_FUNDAMENTAL_COLUMNS
+
+        tv_fund_payload = {
+            "totalCount": 1,
+            "data": [
+                {
+                    "d": [
+                        {
+                            "name": "GOOG",
+                            "exchange": "NASDAQ",
+                            "type": "stock",
+                            "description": "Alphabet Inc.",
+                            "close": 280.0,
+                            "market_cap_basic": 3_400_000_000_000.0,
+                            "price_earnings_ttm": 15.0,
+                        }.get(col)
+                        for col in _TV_FUNDAMENTAL_COLUMNS
+                    ]
+                }
+            ],
+        }
+        tv_earn_payload = {
+            "totalCount": 1,
+            "data": [["GOOG", "NASDAQ", "stock", 1900000000, 1900000000, 2.5, 95_000_000_000.0]],
+        }
+        tv_earn_payload["data"] = [{"d": tv_earn_payload["data"][0]}]
+        tv_macro_payload = {"result": []}
+
+        def _fake_net(req, timeout=10):
+            url = req.full_url if hasattr(req, "full_url") else str(req)
+            body = req.data.decode("utf-8") if getattr(req, "data", None) else ""
+            if "scanner.tradingview.com" in url:
+                if "earnings_release_next_date" in body:
+                    return _FakeHTTPResponse(json.dumps(tv_earn_payload).encode("utf-8"))
+                return _FakeHTTPResponse(json.dumps(tv_fund_payload).encode("utf-8"))
+            if "economic-calendar.tradingview.com" in url:
+                return _FakeHTTPResponse(json.dumps(tv_macro_payload).encode("utf-8"))
+            raise OSError("skip other")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            alpaca_cfg = dict(DEFAULT_CONFIG)
+            alpaca_cfg["broker"] = "alpaca"
+            alpaca_cfg["watchlist"] = ["GOOG"]
+            (root / "config.json").write_text(json.dumps(alpaca_cfg), encoding="utf-8")
+
+            with patch("src.fundamentals.urllib.request.urlopen", side_effect=_fake_net), patch(
+                "src.market_intel.urllib.request.urlopen", side_effect=_fake_net
+            ):
+                rc = trader.main(["refresh-cache", "--calendar-days", "30"], project_root=root)
+
+            self.assertEqual(rc, 0)
+            self.assertTrue((root / "data" / "fundamentals_cache.json").exists())
+            self.assertTrue((root / "data" / "calendar_cache.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

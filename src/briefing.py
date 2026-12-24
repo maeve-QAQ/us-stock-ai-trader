@@ -207,6 +207,7 @@ def build_briefing(
     fundamentals: List[FundamentalSnapshot] = []
     news_items: List[NewsItem] = []
     fundamentals_cache_path = briefs_dir.parent / "fundamentals_cache.json"
+    calendar_cache_path = briefs_dir.parent / "calendar_cache.json"
 
     if broker.name == "local" or not enable_external_intel:
         market_headlines, earnings_7d, earnings_next, macro_7d = build_local_mock_intel(
@@ -248,8 +249,16 @@ def build_briefing(
                 as_of_date,
                 cal_days,
                 held_underlyings,
+                10,
+                calendar_cache_path,
             )
-            fut_macro = pool.submit(fetch_upcoming_macro_events, as_of_date, cal_days)
+            fut_macro = pool.submit(
+                fetch_upcoming_macro_events,
+                as_of_date,
+                cal_days,
+                10,
+                calendar_cache_path,
+            )
             fut_mkt = pool.submit(fetch_market_headlines, mkt_hl_limit)
             fut_fund = (
                 pool.submit(

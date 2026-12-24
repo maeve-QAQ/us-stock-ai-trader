@@ -117,6 +117,21 @@ class EarningsEvent:
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "EarningsEvent":
+        eps_raw = data.get("eps_forecast")
+        rev_raw = data.get("revenue_forecast")
+        return cls(
+            symbol=str(data.get("symbol", "")).strip().upper(),
+            date=str(data.get("date", "")).strip(),
+            session=str(data.get("session", "TBD")).strip() or "TBD",
+            days_until=int(data.get("days_until", 0)),
+            eps_forecast=float(eps_raw) if eps_raw is not None else None,
+            revenue_forecast=float(rev_raw) if rev_raw is not None else None,
+            is_held=bool(data.get("is_held", False)),
+            source=str(data.get("source", "tradingview")).strip(),
+        )
+
 
 @dataclass
 class MacroEvent:
@@ -135,6 +150,21 @@ class MacroEvent:
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "MacroEvent":
+        return cls(
+            date=str(data.get("date", "")).strip(),
+            time_et=str(data.get("time_et", "")).strip(),
+            title=str(data.get("title", "")).strip(),
+            category=str(data.get("category", "MACRO")).strip(),
+            impact=str(data.get("impact", "MEDIUM")).strip(),
+            days_until=int(data.get("days_until", 0)),
+            forecast=str(data.get("forecast", "")).strip(),
+            previous=str(data.get("previous", "")).strip(),
+            actual=str(data.get("actual", "")).strip(),
+            source=str(data.get("source", "")).strip(),
+        )
 
 
 @dataclass
