@@ -1,0 +1,62 @@
+{
+  "as_of": "2026-12-28",
+  "market_view": "US equities opened slightly defensive following the Christmas weekend and news that President Trump will allow AI chip export control legislation to proceed without his signature (SPY -0.54%, QQQ -0.91%, SMH -1.33%). Account equity remains strong at ~$105,400 with $40,387.58 (38.3%) in cash. All 6 core common stock positions remain comfortably above their respective stop loss and SMA20 support lines: AVGO (+10.35% uPL, $394.00 vs $354.97 SMA20), AMZN (+6.51% uPL, $273.13 vs $245 stop), ORCL (+7.78% uPL, $116.57 vs $113 trailing stop), GOOG (+3.76% uPL, $284.26 vs $255 stop), UNH (+2.63% uPL, $350.51 vs $325.49 stop; catalyst: Surgery Partners $28/sh unsolicited bid), and NVDA (-2.68% uPL, $138.30 defending $135.00 support and $136.95 SMA20). In strict accordance with HANDOFF.md exit discipline, the remaining 1 TSLA call option (TSLA270115C00390000) has touched the breakeven liquidation stop level of <= $14.00 (current quote $12.00 - $12.50). Executing a disciplined limit sell to close the contract at $12.00, locking in cumulative net profit of +$690 to +$740 across the TSLA option position (first contract was realized at $22.90 for +$890 profit), completely eliminating remaining 18 DTE theta decay (-$0.39/day), and expanding cash reserves to ~39.5%. Watchlist candidates (MU, DELL, NVO) are kept under close observation.",
+  "decisions": [
+    {
+      "symbol": "TSLA270115C00390000",
+      "action": "sell",
+      "order_type": "limit",
+      "qty": 1,
+      "limit_price": 12.00,
+      "time_in_force": "day",
+      "confidence": 0.88,
+      "thesis": "TSLA 期权报价触及 $12.00-$12.50（低于 HANDOFF.md 预设的 <= $14.00 保本止损清仓底线）。严格执行交易纪律，以限价 $12.00 卖出平仓剩余最后 1 张合约。结合此前第一张在 $22.90 锁定之 +$890 利润，全仓两张期权累计实现正净利润约 +$690 ~ +$740，彻底规避剩余 18 天 Theta 时间价值衰减（-$39/日），回笼现金逾 $1,200 至约 39.5%。",
+      "invalidation": "已触发止损/止盈风控纪律，平仓离场锁定确定性收益。"
+    },
+    {
+      "symbol": "AVGO",
+      "action": "hold",
+      "thesis": "现价约 $394.00，浮盈 +10.35%（+$1,219），持仓权重 12.3%。基本面硬核（TTM 营收 +66.8%，营业利润率 51.7%，FCF +$45.3B），站稳 SMA20（$354.97）远上方，守稳跟踪止损线，继续持有。"
+    },
+    {
+      "symbol": "AMZN",
+      "action": "hold",
+      "thesis": "现价约 $273.13，浮盈 +6.51%（+$768），持仓权重 11.9%。稳守 SMA20（$260.58）与 $245.00 止损线上方，大盘低波压舱石，继续持有。"
+    },
+    {
+      "symbol": "ORCL",
+      "action": "hold",
+      "thesis": "现价约 $116.57，浮盈 +7.78%（+$698），持仓权重 9.2%。云基础设施与 FY27 Q2 财报动能稳固，守稳 $113.00 跟踪止损线与 SMA20（$108.55），继续持有。"
+    },
+    {
+      "symbol": "GOOG",
+      "action": "hold",
+      "thesis": "现价约 $284.26，浮盈 +3.76%（+$371），持仓权重 9.7%。全股池性价比龙头（PE 14.9x，净现金 +$118.5B），站稳 SMA20（$279.52）与 $255.00 止损线上方，继续持有。"
+    },
+    {
+      "symbol": "UNH",
+      "action": "hold",
+      "thesis": "现价约 $350.51，浮盈 +2.63%（+$261），持仓权重 9.6%。Surgery Partners 确认 UNH 之 28 美元/股收购要约具优越性，非科技医疗防守价值显著，守稳 $325.49 止损线上方，继续持有。"
+    },
+    {
+      "symbol": "NVDA",
+      "action": "hold",
+      "thesis": "现价约 $138.30，浮亏 -2.68%（-$225），持仓权重 7.8%。面对出口管制立法消息消化，仍稳守关键支撑 $135.00 与 SMA20（$136.95）上方，未触发日线破位止损，坚守持股纪律，密切监控。"
+    },
+    {
+      "symbol": "MU",
+      "action": "hold",
+      "thesis": "观望标的：现价约 $734.86，受出口管制法案扰动短线回调，等待节后右侧放量企稳信号，暂不开仓。"
+    },
+    {
+      "symbol": "DELL",
+      "action": "hold",
+      "thesis": "观望标的：现价约 $356.23，基本面性价比优良，继续跟踪回踩企稳买点。"
+    },
+    {
+      "symbol": "NVO",
+      "action": "hold",
+      "thesis": "观望标的：现价约 $40.01，逆势上涨 +1.05%，Weight Watchers 引入减肥药催化，贴近 SMA20（$40.20），保持关注。"
+    }
+  ]
+}
